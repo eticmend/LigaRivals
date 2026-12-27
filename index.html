@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Liga Rivals — Live Matchmaking</title>
+  <title>Liga Rivals — FACEIT Platform</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0c0d10;
       --card: #15171c;
-      --border: #252830;
+      --card-2: #1c1f26;
+      --border: #272b34;
       --accent: #ff5500;
       --accent-hover: #e04a00;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --green: #22c55e;
       --red: #ef4444;
+      --blue: #3b82f6;
+      --gold: #eab308;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -23,41 +26,52 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 24px 16px 60px;
+      padding: 20px 16px 60px;
     }
-    .container { max-width: 960px; margin: 0 auto; }
+    .container { max-width: 1060px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 18px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       flex-wrap: wrap;
       gap: 12px;
     }
-    .logo { font-size: 1.45rem; font-weight: 900; letter-spacing: 0.5px; }
+    .logo { font-size: 1.5rem; font-weight: 900; letter-spacing: 0.5px; }
     .logo span { color: var(--accent); }
     .logo small { font-size: 0.65rem; color: var(--accent); font-weight: 700; margin-left: 6px; vertical-align: middle; }
-    .user-bar { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; }
+    .user-bar { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; flex-wrap: wrap; }
     .elo-badge {
       background: rgba(255, 85, 0, 0.15);
       color: var(--accent);
       border: 1px solid rgba(255, 85, 0, 0.4);
       padding: 4px 10px;
       border-radius: 6px;
-      font-weight: 700;
+      font-weight: 800;
+    }
+    .admin-badge {
+      background: rgba(234, 179, 8, 0.18);
+      color: var(--gold);
+      border: 1px solid rgba(234, 179, 8, 0.5);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    h2 { font-size: 1.2rem; margin-bottom: 6px; }
-    .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    h2 { font-size: 1.18rem; margin-bottom: 6px; }
+    h3 { font-size: 1rem; margin-bottom: 8px; color: var(--text); }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .col { display: flex; flex-direction: column; gap: 10px; }
     input, select {
       background: #0e1014;
       border: 1px solid var(--border);
@@ -66,7 +80,7 @@
       border-radius: 8px;
       font-size: 0.92rem;
       flex: 1;
-      min-width: 150px;
+      min-width: 140px;
       outline: none;
     }
     input:focus, select:focus { border-color: var(--accent); }
@@ -74,23 +88,19 @@
       background: var(--accent);
       color: #fff;
       border: none;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
       transition: background 0.15s;
     }
     button:hover { background: var(--accent-hover); }
-    button.secondary {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    button.secondary:hover { background: #1f2229; }
+    button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    button.secondary:hover { background: var(--card-2); }
     button.danger { background: var(--red); }
     button.success { background: var(--green); color: #052e16; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.sm { padding: 6px 10px; font-size: 0.8rem; }
     .msg {
       margin-top: 12px;
       font-size: 0.88rem;
@@ -104,8 +114,8 @@
     .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
     .tab-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); }
     .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; margin: 14px 0; }
     .map-card {
       background: #0e1014;
       border: 1px solid var(--border);
@@ -117,35 +127,60 @@
     }
     .map-card.banned { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; border-color: var(--red); }
     .map-card.picked { border-color: var(--green); background: rgba(34,197,94,0.12); color: #86efac; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; }
-    .status-pill {
+    .pill {
       display: inline-block;
       padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       background: #1f2229;
     }
-    .status-pill.live { background: rgba(34,197,94,0.15); color: #86efac; }
+    .pill.live { background: rgba(34,197,94,0.15); color: #86efac; }
+    .pill.esports { background: rgba(255,85,0,0.15); color: #fdba74; }
+    .pill.party { background: rgba(59,130,246,0.15); color: #93c5fd; }
+    .list-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .lvl {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      text-align: center;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      font-weight: 900;
+      background: #272b34;
+    }
+    .lvl-high { background: var(--accent); color: #fff; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div class="logo">LIGA <span>RIVALS</span><small>LIVE</small></div>
+      <div class="logo">LIGA <span>RIVALS</span><small>PRO</small></div>
       <div id="userBar" class="user-bar hidden">
+        <span id="navRoleBadge" class="admin-badge hidden">ADMIN</span>
         <span id="navNick">—</span>
-        <span class="elo-badge"><span id="navElo">1000</span> ELO</span>
-        <button class="secondary" onclick="logout()">Вийти</button>
+        <span class="elo-badge"><span id="navLvl" class="lvl">1</span> <span id="navElo">1000</span> ELO</span>
+        <button class="secondary sm" onclick="logout()">Вийти</button>
       </div>
     </header>
 
     <!-- AUTH -->
     <section id="authSection" class="card">
       <h2>Вхід або реєстрація</h2>
-      <p class="sub">Потрібно для збереження ELO, черги, команд та турнірів.</p>
+      <p class="sub">Авторизуйся, щоб грати 1v1–5v5, створювати кіберспортивні команди та брати участь у турнірах.</p>
       <div class="row">
         <input id="email" type="email" placeholder="email@example.com" />
         <input id="password" type="password" placeholder="Пароль (6+ символів)" />
@@ -161,37 +196,41 @@
     <section id="appSection" class="hidden">
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('play', this)">Черга і Матч</button>
-        <button class="tab-btn" onclick="switchTab('teams', this)">Команди</button>
+        <button class="tab-btn" onclick="switchTab('teams', this)">Команди і Паті</button>
         <button class="tab-btn" onclick="switchTab('tournaments', this)">Турніри</button>
         <button class="tab-btn" onclick="switchTab('leaderboard', this)">Рейтинг</button>
+        <button id="adminTabBtn" class="tab-btn hidden" onclick="switchTab('admin', this)" style="border-color:var(--gold);color:var(--gold);">Адмін-панель</button>
       </div>
 
       <!-- TAB: PLAY -->
       <div id="tab-play">
         <div class="card">
-          <h2>Пошук матчу (1v1 / 2v2)</h2>
-          <p class="sub">Стань у чергу — щойно знайдеться суперник, відкриється кімната Map Veto.</p>
-          <div class="row" style="align-items:center;">
+          <h2>Пошук матчу (1v1 — 5v5)</h2>
+          <p class="sub">Обери формат і стань у чергу. Коли знайдуться гравці — відкриється Map Veto.</p>
+          <div class="row">
             <select id="queueMode" style="max-width:140px;">
               <option value="1v1">1v1</option>
               <option value="2v2">2v2</option>
+              <option value="3v3">3v3</option>
+              <option value="4v4">4v4</option>
+              <option value="5v5">5v5</option>
             </select>
             <button id="btnQueue" onclick="toggleQueue()">Знайти матч</button>
-            <span id="queueStatus" class="status-pill">Не в черзі</span>
+            <span id="queueStatus" class="pill">Не в черзі</span>
           </div>
           <div id="playMsg" class="msg"></div>
         </div>
 
         <div id="matchCard" class="card hidden">
-          <h2>Активний матч <span id="matchIdLabel" class="status-pill live">LIVE</span></h2>
+          <h2>Активний матч <span id="matchIdLabel" class="pill live">LIVE</span></h2>
           <p class="sub" id="matchPlayers">—</p>
           <div id="mapPool" class="map-grid"></div>
           <div class="row">
             <a href="roblox://experiences/start?placeId=17625359962" style="text-decoration:none;">
               <button class="secondary" type="button">Запустити RIVALS у Roblox</button>
             </a>
-            <button class="success" onclick="finishMatch(true)">Я переміг (+25 ELO)</button>
-            <button class="danger" onclick="finishMatch(false)">Я програв (-20 ELO)</button>
+            <button class="success" onclick="finishMatch(true)">Перемога (+25 ELO)</button>
+            <button class="danger" onclick="finishMatch(false)">Поразка (-20 ELO)</button>
           </div>
         </div>
       </div>
@@ -200,25 +239,44 @@
       <div id="tab-teams" class="hidden">
         <div class="grid-2">
           <div class="card">
-            <h2>Створити команду</h2>
-            <p class="sub">Отримаєш invite_code для Discord/Telegram.</p>
-            <div class="row" style="flex-direction:column;">
-              <input id="teamName" placeholder="Назва команди" />
-              <input id="teamTag" placeholder="Тег (напр. LIGA)" maxlength="6" />
+            <h2>Створити команду / Паті</h2>
+            <p class="sub">Кіберспортивна команда (вступ тільки після схвалення капітана) або звичайне паті.</p>
+            <div class="col">
+              <input id="teamName" placeholder="Назва (напр. Navi Junior або Chill Party)" />
+              <input id="teamTag" placeholder="Тег (напр. NAVI)" maxlength="6" />
+              <div class="row">
+                <select id="teamType">
+                  <option value="esports">Кіберспортивна команда</option>
+                  <option value="party">Звичайне паті</option>
+                </select>
+                <select id="teamMaxSize" style="max-width:120px;">
+                  <option value="2">2 гравці</option>
+                  <option value="3">3 гравці</option>
+                  <option value="4">4 гравці</option>
+                  <option value="5" selected>5 гравців</option>
+                </select>
+              </div>
               <button onclick="createTeam()">Створити</button>
             </div>
           </div>
+
           <div class="card">
-            <h2>Увійти за кодом</h2>
-            <p class="sub">Введи інвайт-код від капітана.</p>
-            <div class="row" style="flex-direction:column;">
-              <input id="joinCode" placeholder="Код (напр. A1B2C3)" />
-              <button class="secondary" onclick="joinTeam()">Приєднатися</button>
+            <h2>Подати заявку в команду</h2>
+            <p class="sub">Введи інвайт-код — капітан або адмін має підтвердити твій вступ.</p>
+            <div class="col">
+              <input id="joinCode" placeholder="Код команди (напр. A1B2C3)" />
+              <button class="secondary" onclick="requestJoinTeam()">Надіслати заявку</button>
             </div>
           </div>
         </div>
+
         <div class="card">
-          <h2>Мої команди</h2>
+          <h2>Вхідні заявки (для капітана / адміна)</h2>
+          <div id="requestsList" class="sub">Немає активних заявок.</div>
+        </div>
+
+        <div class="card">
+          <h2>Мої команди та всі команди</h2>
           <div id="myTeamsList" class="sub">Завантаження...</div>
           <div id="teamMsg" class="msg"></div>
         </div>
@@ -229,10 +287,13 @@
         <div class="card">
           <h2>Створити турнір</h2>
           <div class="row">
-            <input id="tourName" placeholder="Назва (напр. Liga Rivals Scrim #1)" />
+            <input id="tourName" placeholder="Назва турніру (напр. Liga Rivals Cup #1)" />
             <select id="tourFormat" style="max-width:120px;">
               <option value="1v1">1v1</option>
               <option value="2v2">2v2</option>
+              <option value="3v3">3v3</option>
+              <option value="4v4">4v4</option>
+              <option value="5v5">5v5</option>
             </select>
             <input id="tourMax" type="number" value="8" min="2" max="64" style="max-width:110px;" />
             <button onclick="createTournament()">Створити</button>
@@ -240,7 +301,7 @@
           <div id="tourMsg" class="msg"></div>
         </div>
         <div class="card">
-          <h2>Список турнірів</h2>
+          <h2>Активні турніри</h2>
           <div id="tourList" class="sub">Завантаження...</div>
         </div>
       </div>
@@ -248,13 +309,33 @@
       <!-- TAB: LEADERBOARD -->
       <div id="tab-leaderboard" class="hidden">
         <div class="card">
-          <h2>Топ гравців (ELO)</h2>
+          <h2>Рейтинг гравців (FACEIT Level & ELO)</h2>
           <table>
             <thead>
-              <tr><th>#</th><th>Нік</th><th>Roblox</th><th>ELO</th><th>W / L</th></tr>
+              <tr><th>#</th><th>Рівень</th><th>Нік</th><th>Roblox</th><th>Роль</th><th>ELO</th><th>W / L</th></tr>
             </thead>
             <tbody id="lbBody"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- TAB: ADMIN -->
+      <div id="tab-admin" class="hidden">
+        <div class="card">
+          <h2>Адмін-панель (eticmend)</h2>
+          <p class="sub">Ти можеш змінювати ELO, видавати/забирати права адміна та видаляти команди або турніри.</p>
+          <div id="adminMsg" class="msg"></div>
+          <h3>Усі користувачі</h3>
+          <table>
+            <thead>
+              <tr><th>Нік</th><th>Email</th><th>Роль</th><th>ELO</th><th>Дії</th></tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Керування командами</h3>
+          <div id="adminTeamsList" class="sub">Завантаження...</div>
         </div>
       </div>
     </section>
@@ -263,15 +344,30 @@
   <script>
     const SUPABASE_URL = 'https://pwqljsuobtjytoflbezm.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_Vrhh5Z8nLKTAQU04mAz92w_RSWwJLr4';
+    const ADMIN_EMAIL = 'ekonorm1337@gmail.com';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
     const MAPS = ['Arena', 'Station', 'Docks', 'Crossroads', 'Construction'];
+
     let currentUser = null;
     let currentProfile = null;
+    let isAdmin = false;
     let inQueue = false;
     let activeMatch = null;
     let queueTimer = null;
+
+    function getLevel(elo) {
+      if (elo >= 2001) return 10;
+      if (elo >= 1751) return 9;
+      if (elo >= 1531) return 8;
+      if (elo >= 1351) return 7;
+      if (elo >= 1201) return 6;
+      if (elo >= 1051) return 5;
+      if (elo >= 901) return 4;
+      if (elo >= 751) return 3;
+      if (elo >= 501) return 2;
+      return 1;
+    }
 
     function showMsg(id, text, type = 'ok') {
       const el = document.getElementById(id);
@@ -281,14 +377,16 @@
     }
 
     function switchTab(name, btn) {
-      ['play', 'teams', 'tournaments', 'leaderboard'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      ['play', 'teams', 'tournaments', 'leaderboard', 'admin'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (el) el.classList.toggle('hidden', t !== name);
       });
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      if (name === 'teams') loadMyTeams();
+      if (name === 'teams') { loadTeams(); loadRequests(); }
       if (name === 'tournaments') loadTournaments();
       if (name === 'leaderboard') loadLeaderboard();
+      if (name === 'admin' && isAdmin) loadAdminPanel();
     }
 
     async function register() {
@@ -296,26 +394,19 @@
       const password = document.getElementById('password').value;
       const nick = document.getElementById('nick').value.trim() || email.split('@')[0];
       const roblox = document.getElementById('roblox').value.trim();
-      if (!email || password.length < 6) {
-        return showMsg('authMsg', 'Введи email і пароль (мінімум 6 символів).', 'error');
-      }
+      if (!email || password.length < 6) return showMsg('authMsg', 'Введи email і пароль (6+ символів).', 'error');
+
       const { data, error } = await sb.auth.signUp({
-        email,
-        password,
-        options: { data: { nick, roblox } }
+        email, password, options: { data: { nick, roblox } }
       });
       if (error) return showMsg('authMsg', error.message, 'error');
       if (data.user) {
+        const role = email.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'user';
         await sb.from('profiles').upsert({
-          id: data.user.id,
-          nick,
-          roblox,
-          elo: 1000,
-          wins: 0,
-          losses: 0
+          id: data.user.id, nick, roblox, email, role, elo: 1000, wins: 0, losses: 0
         });
       }
-      showMsg('authMsg', 'Реєстрація успішна! Якщо Confirm email увімкнено — підтверди пошту.', 'ok');
+      showMsg('authMsg', 'Реєстрація успішна! Якщо потрібно — підтверди пошту.', 'ok');
       await initSession();
     }
 
@@ -342,45 +433,61 @@
       }
       currentUser = session.user;
       let { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+      const shouldBeAdmin = (currentUser.email || '').toLowerCase() === ADMIN_EMAIL;
+
       if (!prof) {
         const meta = currentUser.user_metadata || {};
         const { data: created } = await sb.from('profiles').upsert({
           id: currentUser.id,
           nick: meta.nick || currentUser.email.split('@')[0],
           roblox: meta.roblox || '',
-          elo: 1000,
-          wins: 0,
-          losses: 0
+          email: currentUser.email,
+          role: shouldBeAdmin ? 'admin' : 'user',
+          elo: 1000, wins: 0, losses: 0
         }).select().single();
         prof = created;
+      } else if (shouldBeAdmin && prof.role !== 'admin') {
+        await sb.from('profiles').update({ role: 'admin', email: currentUser.email }).eq('id', currentUser.id);
+        prof.role = 'admin';
       }
-      currentProfile = prof || { nick: currentUser.email, elo: 1000, wins: 0, losses: 0 };
+
+      currentProfile = prof || { nick: currentUser.email, elo: 1000, wins: 0, losses: 0, role: 'user' };
+      isAdmin = shouldBeAdmin || currentProfile.role === 'admin';
+
+      const lvl = getLevel(currentProfile.elo || 1000);
       document.getElementById('navNick').textContent = currentProfile.nick;
-      document.getElementById('navElo').textContent = currentProfile.elo;
+      document.getElementById('navElo').textContent = currentProfile.elo || 1000;
+      const lvlEl = document.getElementById('navLvl');
+      lvlEl.textContent = lvl;
+      lvlEl.className = 'lvl ' + (lvl >= 8 ? 'lvl-high' : '');
+
+      document.getElementById('navRoleBadge').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminTabBtn').classList.toggle('hidden', !isAdmin);
+
       document.getElementById('authSection').classList.add('hidden');
       document.getElementById('appSection').classList.remove('hidden');
       document.getElementById('userBar').classList.remove('hidden');
     }
 
+    // QUEUE & MATCH
     async function toggleQueue() {
       const btn = document.getElementById('btnQueue');
       const status = document.getElementById('queueStatus');
       const mode = document.getElementById('queueMode').value;
+      const needed = parseInt(mode[0], 10) * 2;
 
       if (!inQueue) {
         const { error } = await sb.from('queue').upsert({
-          user_id: currentUser.id,
-          mode,
-          elo: currentProfile.elo
+          user_id: currentUser.id, mode, elo: currentProfile.elo || 1000
         });
-        if (error) return showMsg('playMsg', 'Помилка черги (перевір SQL.sql): ' + error.message, 'error');
+        if (error) return showMsg('playMsg', error.message, 'error');
         inQueue = true;
         btn.textContent = 'Вийти з черги';
         btn.classList.add('secondary');
-        status.textContent = 'Пошук суперника...';
+        status.textContent = `Пошук ${mode}...`;
         status.classList.add('live');
-        showMsg('playMsg', 'Ти в черзі ' + mode + '. Очікуємо суперника...', 'ok');
-        queueTimer = setInterval(() => checkMatch(mode), 2500);
+        showMsg('playMsg', `Ти в черзі ${mode}. Потрібно ${needed} гравців.`, 'ok');
+        queueTimer = setInterval(() => checkMatch(mode, needed), 2500);
       } else {
         await sb.from('queue').delete().eq('user_id', currentUser.id);
         inQueue = false;
@@ -392,30 +499,21 @@
       }
     }
 
-    async function checkMatch(mode) {
+    async function checkMatch(mode, needed) {
       const { data: q } = await sb.from('queue').select('*').eq('mode', mode);
-      if (q && q.length >= 2) {
-        const opponent = q.find(x => x.user_id !== currentUser.id);
-        if (opponent) {
-          clearInterval(queueTimer);
-          inQueue = false;
-          await sb.from('queue').delete().eq('user_id', currentUser.id);
-          activeMatch = {
-            id: Math.floor(1000 + Math.random() * 9000),
-            mode,
-            banned: [],
-            picked: null
-          };
-          renderMatch(opponent);
-        }
+      if (q && q.length >= needed) {
+        clearInterval(queueTimer);
+        inQueue = false;
+        await sb.from('queue').delete().eq('user_id', currentUser.id);
+        activeMatch = { id: Math.floor(1000 + Math.random() * 9000), mode, banned: [], picked: null };
+        renderMatch(q.length);
       }
     }
 
-    function renderMatch(opponent) {
+    function renderMatch(count) {
       document.getElementById('matchCard').classList.remove('hidden');
-      document.getElementById('matchIdLabel').textContent = 'MATCH #' + activeMatch.id;
-      document.getElementById('matchPlayers').textContent =
-        `${currentProfile.nick} (${currentProfile.elo}) vs Суперник (${opponent ? opponent.elo : 1000})`;
+      document.getElementById('matchIdLabel').textContent = `${activeMatch.mode} #${activeMatch.id}`;
+      document.getElementById('matchPlayers').textContent = `Зібрано ${count} гравців. Баніть карти до останньої!`;
       const pool = document.getElementById('mapPool');
       pool.innerHTML = '';
       MAPS.forEach(m => {
@@ -429,12 +527,12 @@
       });
     }
 
-    function banMap(mapName) {
-      if (!activeMatch || activeMatch.picked || activeMatch.banned.includes(mapName)) return;
-      activeMatch.banned.push(mapName);
-      const remaining = MAPS.filter(m => !activeMatch.banned.includes(m));
-      if (remaining.length === 1) activeMatch.picked = remaining[0];
-      renderMatch();
+    function banMap(m) {
+      if (!activeMatch || activeMatch.picked || activeMatch.banned.includes(m)) return;
+      activeMatch.banned.push(m);
+      const rem = MAPS.filter(x => !activeMatch.banned.includes(x));
+      if (rem.length === 1) activeMatch.picked = rem[0];
+      renderMatch(parseInt(activeMatch.mode[0], 10) * 2);
     }
 
     async function finishMatch(won) {
@@ -444,62 +542,106 @@
       const losses = (currentProfile.losses || 0) + (won ? 0 : 1);
       await sb.from('profiles').update({ elo: newElo, wins, losses }).eq('id', currentUser.id);
       currentProfile.elo = newElo;
-      currentProfile.wins = wins;
-      currentProfile.losses = losses;
       document.getElementById('navElo').textContent = newElo;
+      document.getElementById('navLvl').textContent = getLevel(newElo);
       document.getElementById('matchCard').classList.add('hidden');
       document.getElementById('btnQueue').textContent = 'Знайти матч';
       document.getElementById('btnQueue').classList.remove('secondary');
       document.getElementById('queueStatus').textContent = 'Не в черзі';
       document.getElementById('queueStatus').classList.remove('live');
-      showMsg('playMsg', won ? `Перемога! +25 ELO (тепер ${newElo})` : `Поразка. -20 ELO (тепер ${newElo})`, won ? 'ok' : 'error');
+      showMsg('playMsg', won ? `Перемога! +25 ELO (${newElo})` : `Поразка. -20 ELO (${newElo})`, won ? 'ok' : 'error');
     }
 
+    // TEAMS & REQUESTS
     async function createTeam() {
       const name = document.getElementById('teamName').value.trim();
       const tag = document.getElementById('teamTag').value.trim().toUpperCase();
-      if (!name || !tag) return showMsg('teamMsg', 'Введи назву і тег команди.', 'error');
+      const team_type = document.getElementById('teamType').value;
+      const max_size = parseInt(document.getElementById('teamMaxSize').value, 10) || 5;
+      if (!name || !tag) return showMsg('teamMsg', 'Введи назву і тег.', 'error');
       const invite_code = Math.random().toString(36).substring(2, 8).toUpperCase();
       const { data: team, error } = await sb.from('teams').insert({
-        name, tag, captain_id: currentUser.id, invite_code
+        name, tag, team_type, max_size, captain_id: currentUser.id, invite_code
       }).select().single();
       if (error) return showMsg('teamMsg', error.message, 'error');
       await sb.from('team_members').insert({ team_id: team.id, user_id: currentUser.id });
-      showMsg('teamMsg', `Команду створено! Інвайт-код: ${invite_code}`, 'ok');
-      loadMyTeams();
+      showMsg('teamMsg', `Створено! Інвайт-код для заявок: ${invite_code}`, 'ok');
+      loadTeams();
     }
 
-    async function joinTeam() {
+    async function requestJoinTeam() {
       const code = document.getElementById('joinCode').value.trim().toUpperCase();
-      if (!code) return showMsg('teamMsg', 'Введи код.', 'error');
+      if (!code) return showMsg('teamMsg', 'Введи код команди.', 'error');
       const { data: team, error } = await sb.from('teams').select('*').eq('invite_code', code).single();
-      if (error || !team) return showMsg('teamMsg', 'Команду з таким кодом не знайдено.', 'error');
-      const { error: err2 } = await sb.from('team_members').insert({ team_id: team.id, user_id: currentUser.id });
-      if (err2) return showMsg('teamMsg', err2.message, 'error');
-      showMsg('teamMsg', `Ти приєднався до ${team.name} [${team.tag}]!`, 'ok');
-      loadMyTeams();
+      if (error || !team) return showMsg('teamMsg', 'Команду не знайдено.', 'error');
+      const { error: e2 } = await sb.from('team_requests').insert({
+        team_id: team.id, user_id: currentUser.id, status: 'pending'
+      });
+      if (e2) return showMsg('teamMsg', 'Заявку вже надіслано або помилка: ' + e2.message, 'error');
+      showMsg('teamMsg', `Заявку надіслано в [${team.tag}] ${team.name}! Чекай схвалення капітана.`, 'ok');
     }
 
-    async function loadMyTeams() {
-      const el = document.getElementById('myTeamsList');
-      const { data: members } = await sb.from('team_members').select('team_id, teams(name, tag, invite_code)').eq('user_id', currentUser.id);
-      if (!members || !members.length) {
-        el.textContent = 'Ти ще не в жодній команді.';
-        return;
+    async function loadRequests() {
+      const el = document.getElementById('requestsList');
+      const { data: reqs } = await sb.from('team_requests')
+        .select('id, team_id, user_id, status, teams(name, tag, captain_id), profiles(nick, elo)')
+        .eq('status', 'pending');
+      if (!reqs || !reqs.length) { el.textContent = 'Немає активних заявок.'; return; }
+      const visible = reqs.filter(r => isAdmin || (r.teams && r.teams.captain_id === currentUser.id));
+      if (!visible.length) { el.textContent = 'Немає заявок до твоїх команд.'; return; }
+      el.innerHTML = visible.map(r => `
+        <div class="list-item">
+          <span><b>${r.profiles?.nick || 'Гравець'}</b> (${r.profiles?.elo || 1000} ELO) хоче в <b>[${r.teams.tag}] ${r.teams.name}</b></span>
+          <div class="row">
+            <button class="sm success" onclick="handleRequest('${r.id}', '${r.team_id}', '${r.user_id}', true)">Схвалити</button>
+            <button class="sm danger" onclick="handleRequest('${r.id}', '${r.team_id}', '${r.user_id}', false)">Відхилити</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function handleRequest(reqId, teamId, userId, approve) {
+      if (approve) {
+        await sb.from('team_members').insert({ team_id: teamId, user_id: userId });
+        await sb.from('team_requests').update({ status: 'approved' }).eq('id', reqId);
+        showMsg('teamMsg', 'Гравця прийнято в команду!', 'ok');
+      } else {
+        await sb.from('team_requests').delete().eq('id', reqId);
+        showMsg('teamMsg', 'Заявку відхилено.', 'ok');
       }
-      el.innerHTML = members.map(m =>
-        `<div style="padding:8px 0;border-bottom:1px solid #252830;"><b>[${m.teams.tag}] ${m.teams.name}</b> — код: <code>${m.teams.invite_code}</code></div>`
-      ).join('');
+      loadRequests();
+      loadTeams();
     }
 
+    async function loadTeams() {
+      const el = document.getElementById('myTeamsList');
+      const { data: teams } = await sb.from('teams').select('*').order('created_at', { ascending: false });
+      if (!teams || !teams.length) { el.textContent = 'Команд ще немає.'; return; }
+      el.innerHTML = teams.map(t => `
+        <div class="list-item">
+          <div>
+            <span class="pill ${t.team_type === 'party' ? 'party' : 'esports'}">${t.team_type === 'party' ? 'ПАТІ' : 'ESPORTS'}</span>
+            <b>[${t.tag}] ${t.name}</b> (до ${t.max_size} гравців) — код: <code>${t.invite_code}</code>
+          </div>
+          ${(isAdmin || t.captain_id === currentUser.id) ? `<button class="sm danger" onclick="deleteTeam('${t.id}')">Видалити</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function deleteTeam(id) {
+      await sb.from('teams').delete().eq('id', id);
+      showMsg('teamMsg', 'Команду видалено.', 'ok');
+      loadTeams();
+      if (isAdmin) loadAdminPanel();
+    }
+
+    // TOURNAMENTS
     async function createTournament() {
       const name = document.getElementById('tourName').value.trim();
       const format = document.getElementById('tourFormat').value;
       const max_teams = parseInt(document.getElementById('tourMax').value, 10) || 8;
       if (!name) return showMsg('tourMsg', 'Введи назву турніру.', 'error');
-      const { error } = await sb.from('tournaments').insert({
-        name, format, max_teams, created_by: currentUser.id
-      });
+      const { error } = await sb.from('tournaments').insert({ name, format, max_teams, created_by: currentUser.id });
       if (error) return showMsg('tourMsg', error.message, 'error');
       showMsg('tourMsg', 'Турнір створено!', 'ok');
       loadTournaments();
@@ -508,28 +650,82 @@
     async function loadTournaments() {
       const el = document.getElementById('tourList');
       const { data } = await sb.from('tournaments').select('*').order('created_at', { ascending: false });
-      if (!data || !data.length) {
-        el.textContent = 'Поки що турнірів немає.';
-        return;
-      }
-      el.innerHTML = data.map(t =>
-        `<div style="padding:10px 0;border-bottom:1px solid #252830;display:flex;justify-content:space-between;align-items:center;">
-          <span><b>${t.name}</b> (${t.format}, до ${t.max_teams} команд)</span>
-          <span class="status-pill">Відкритий</span>
-        </div>`
-      ).join('');
+      if (!data || !data.length) { el.textContent = 'Турнірів ще немає.'; return; }
+      el.innerHTML = data.map(t => `
+        <div class="list-item">
+          <span><b>${t.name}</b> — ${t.format}, до ${t.max_teams} команд</span>
+          <div class="row">
+            <span class="pill live">Відкритий</span>
+            ${(isAdmin || t.created_by === currentUser.id) ? `<button class="sm danger" onclick="deleteTournament('${t.id}')">Видалити</button>` : ''}
+          </div>
+        </div>
+      `).join('');
     }
 
+    async function deleteTournament(id) {
+      await sb.from('tournaments').delete().eq('id', id);
+      loadTournaments();
+    }
+
+    // LEADERBOARD
     async function loadLeaderboard() {
       const tbody = document.getElementById('lbBody');
-      const { data } = await sb.from('profiles').select('nick, roblox, elo, wins, losses').order('elo', { ascending: false }).limit(50);
-      if (!data || !data.length) {
-        tbody.innerHTML = '<tr><td colspan="5">Гравців ще немає</td></tr>';
-        return;
-      }
-      tbody.innerHTML = data.map((p, i) =>
-        `<tr><td>${i + 1}</td><td>${p.nick}</td><td>${p.roblox || '-'}</td><td><b>${p.elo}</b></td><td>${p.wins} / ${p.losses}</td></tr>`
-      ).join('');
+      const { data } = await sb.from('profiles').select('*').order('elo', { ascending: false }).limit(50);
+      if (!data || !data.length) { tbody.innerHTML = '<tr><td colspan="7">Гравців ще немає</td></tr>'; return; }
+      tbody.innerHTML = data.map((p, i) => {
+        const lvl = getLevel(p.elo || 1000);
+        return `<tr>
+          <td>${i + 1}</td>
+          <td><span class="lvl ${lvl >= 8 ? 'lvl-high' : ''}">${lvl}</span></td>
+          <td><b>${p.nick}</b></td>
+          <td>${p.roblox || '-'}</td>
+          <td>${p.role === 'admin' ? '<span class="admin-badge">ADMIN</span>' : 'USER'}</td>
+          <td><b>${p.elo || 1000}</b></td>
+          <td>${p.wins || 0} / ${p.losses || 0}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ADMIN PANEL
+    async function loadAdminPanel() {
+      const tbody = document.getElementById('adminUsersBody');
+      const { data: users } = await sb.from('profiles').select('*').order('elo', { ascending: false });
+      tbody.innerHTML = (users || []).map(u => `
+        <tr>
+          <td><b>${u.nick}</b></td>
+          <td>${u.email || '-'}</td>
+          <td>${u.role === 'admin' ? '<span class="admin-badge">ADMIN</span>' : 'user'}</td>
+          <td>${u.elo || 1000}</td>
+          <td class="row">
+            <button class="sm secondary" onclick="adminAddElo('${u.id}', ${(u.elo || 1000) + 50})">+50 ELO</button>
+            <button class="sm secondary" onclick="adminAddElo('${u.id}', ${Math.max(100, (u.elo || 1000) - 50)})">-50 ELO</button>
+            <button class="sm ${u.role === 'admin' ? 'danger' : 'success'}" onclick="adminToggleRole('${u.id}', '${u.role === 'admin' ? 'user' : 'admin'}')">
+              ${u.role === 'admin' ? 'Забрати адмінку' : 'Дати адмінку'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      const tEl = document.getElementById('adminTeamsList');
+      const { data: teams } = await sb.from('teams').select('*');
+      tEl.innerHTML = (teams || []).map(t => `
+        <div class="list-item">
+          <span><b>[${t.tag}] ${t.name}</b> (${t.team_type})</span>
+          <button class="sm danger" onclick="deleteTeam('${t.id}')">Видалити</button>
+        </div>
+      `).join('') || 'Команд немає';
+    }
+
+    async function adminAddElo(id, newElo) {
+      await sb.from('profiles').update({ elo: newElo }).eq('id', id);
+      showMsg('adminMsg', 'ELO оновлено!', 'ok');
+      loadAdminPanel();
+    }
+
+    async function adminToggleRole(id, newRole) {
+      await sb.from('profiles').update({ role: newRole }).eq('id', id);
+      showMsg('adminMsg', `Роль змінено на ${newRole}!`, 'ok');
+      loadAdminPanel();
     }
 
     initSession();
