@@ -4,353 +4,535 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Liga Rivals — Live Matchmaking</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0e0e0e; --panel: #171717; --card: #1f1f1f; --border: #2d2d2d;
-      --accent: #ff5500; --text: #fff; --muted: #9c9c9c; --win: #22c55e; --loss: #ef4444;
+      --bg: #0c0d10;
+      --card: #15171c;
+      --border: #252830;
+      --accent: #ff5500;
+      --accent-hover: #e04a00;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #22c55e;
+      --red: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px; }
-    .wrap { max-width: 1120px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
-    .brand { font-size: 22px; font-weight: 900; letter-spacing: 1px; }
-    .brand span { color: var(--accent); }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
-    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
-    input, select, button {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 10px 14px; font-size: 14px;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
     }
-    button { cursor: pointer; font-weight: 700; }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.win { background: var(--win); border-color: var(--win); color: #000; }
-    button.loss { background: var(--loss); border-color: var(--loss); color: #fff; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .maps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
-    @media (max-width: 680px) { .maps { grid-template-columns: repeat(2, 1fr); } }
-    .map-btn { padding: 14px 8px; text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
-    .map-btn.banned { opacity: 0.35; text-decoration: line-through; pointer-events: none; }
-    .map-btn.picked { border-color: var(--win); background: rgba(34,197,94,0.16); }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 14px; }
-    .notice { background: rgba(255,85,0,0.12); border: 1px solid var(--accent); padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; }
-    .win-txt { color: var(--win); font-weight: 800; }
-    .loss-txt { color: var(--loss); font-weight: 800; }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .logo { font-size: 1.45rem; font-weight: 900; letter-spacing: 0.5px; }
+    .logo span { color: var(--accent); }
+    .logo small { font-size: 0.65rem; color: var(--accent); font-weight: 700; margin-left: 6px; vertical-align: middle; }
+    .user-bar { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; }
+    .elo-badge {
+      background: rgba(255, 85, 0, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(255, 85, 0, 0.4);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h2 { font-size: 1.2rem; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input, select {
+      background: #0e1014;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      flex: 1;
+      min-width: 150px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.secondary:hover { background: #1f2229; }
+    button.danger { background: var(--red); }
+    button.success { background: var(--green); color: #052e16; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .msg {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+    .msg.error { display: block; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+    .msg.ok { display: block; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.4); color: #86efac; }
+    .hidden { display: none !important; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
+    .map-card {
+      background: #0e1014;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 10px;
+      text-align: center;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .map-card.banned { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; border-color: var(--red); }
+    .map-card.picked { border-color: var(--green); background: rgba(34,197,94,0.12); color: #86efac; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #1f2229;
+    }
+    .status-pill.live { background: rgba(34,197,94,0.15); color: #86efac; }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">LIGA <span>RIVALS</span> <span class="muted" style="font-weight:500;">LIVE</span></div>
-    <div id="auth-bar" class="row"></div>
-  </header>
+  <div class="container">
+    <header>
+      <div class="logo">LIGA <span>RIVALS</span><small>LIVE</small></div>
+      <div id="userBar" class="user-bar hidden">
+        <span id="navNick">—</span>
+        <span class="elo-badge"><span id="navElo">1000</span> ELO</span>
+        <button class="secondary" onclick="logout()">Вийти</button>
+      </div>
+    </header>
 
-  <div id="config-notice" class="notice" style="display:none;">
-    Встав <b>SUPABASE_URL</b> і <b>SUPABASE_ANON_KEY</b> у код <code>index.html</code> та виконай SQL-скрипт, щоб запрацювали реальні акаунти, черга і Map Veto на GitHub Pages.
-  </div>
+    <!-- AUTH -->
+    <section id="authSection" class="card">
+      <h2>Вхід або реєстрація</h2>
+      <p class="sub">Потрібно для збереження ELO, черги, команд та турнірів.</p>
+      <div class="row">
+        <input id="email" type="email" placeholder="email@example.com" />
+        <input id="password" type="password" placeholder="Пароль (6+ символів)" />
+        <input id="nick" type="text" placeholder="Нік (напр. eticmend)" />
+        <input id="roblox" type="text" placeholder="Roblox @handle" />
+        <button onclick="login()">Увійти</button>
+        <button class="secondary" onclick="register()">Реєстрація</button>
+      </div>
+      <div id="authMsg" class="msg"></div>
+    </section>
 
-  <!-- АВТОРИЗАЦІЯ -->
-  <section id="auth-card" class="card">
-    <h2 style="margin-bottom:8px;">Вхід або реєстрація</h2>
-    <p class="muted" style="margin-bottom:14px;">Потрібно для збереження ELO, черги та кімнат матчу.</p>
-    <div class="row">
-      <input id="email" type="email" placeholder="email@example.com" />
-      <input id="password" type="password" placeholder="Пароль (6+ символів)" />
-      <input id="username" type="text" placeholder="Нік (напр. eticmend)" />
-      <input id="roblox" type="text" placeholder="Roblox @handle" />
-      <button class="primary" onclick="signIn()">Увійти</button>
-      <button onclick="signUp()">Реєстрація</button>
-    </div>
-    <div id="auth-msg" class="muted" style="margin-top:10px;"></div>
-  </section>
+    <!-- APP -->
+    <section id="appSection" class="hidden">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('play', this)">Черга і Матч</button>
+        <button class="tab-btn" onclick="switchTab('teams', this)">Команди</button>
+        <button class="tab-btn" onclick="switchTab('tournaments', this)">Турніри</button>
+        <button class="tab-btn" onclick="switchTab('leaderboard', this)">Рейтинг</button>
+      </div>
 
-  <!-- ОСНОВНИЙ ІНТЕРФЕЙС -->
-  <div id="app" style="display:none;">
-    <div class="grid-2">
-      <section class="card">
-        <div class="row" style="justify-content:space-between;">
-          <div>
-            <h2 id="me-name">—</h2>
-            <div class="muted" id="me-stats">ELO 1500 • 0W / 0L</div>
-          </div>
-          <div class="row">
-            <select id="mode">
-              <option value="1v1 Duel">1v1 Duel</option>
-              <option value="2v2 Wingman">2v2 Wingman</option>
-              <option value="3v3 Squad">3v3 Squad</option>
+      <!-- TAB: PLAY -->
+      <div id="tab-play">
+        <div class="card">
+          <h2>Пошук матчу (1v1 / 2v2)</h2>
+          <p class="sub">Стань у чергу — щойно знайдеться суперник, відкриється кімната Map Veto.</p>
+          <div class="row" style="align-items:center;">
+            <select id="queueMode" style="max-width:140px;">
+              <option value="1v1">1v1</option>
+              <option value="2v2">2v2</option>
             </select>
-            <button id="queue-btn" class="primary" onclick="toggleQueue()">У чергу</button>
+            <button id="btnQueue" onclick="toggleQueue()">Знайти матч</button>
+            <span id="queueStatus" class="status-pill">Не в черзі</span>
+          </div>
+          <div id="playMsg" class="msg"></div>
+        </div>
+
+        <div id="matchCard" class="card hidden">
+          <h2>Активний матч <span id="matchIdLabel" class="status-pill live">LIVE</span></h2>
+          <p class="sub" id="matchPlayers">—</p>
+          <div id="mapPool" class="map-grid"></div>
+          <div class="row">
+            <a href="roblox://experiences/start?placeId=17625359962" style="text-decoration:none;">
+              <button class="secondary" type="button">Запустити RIVALS у Roblox</button>
+            </a>
+            <button class="success" onclick="finishMatch(true)">Я переміг (+25 ELO)</button>
+            <button class="danger" onclick="finishMatch(false)">Я програв (-20 ELO)</button>
           </div>
         </div>
-        <div id="queue-status" class="muted" style="margin-top:12px;">Статус: офлайн у черзі</div>
-      </section>
+      </div>
 
-      <section class="card">
-        <h3>Історія матчів</h3>
-        <table>
-          <thead><tr><th>Режим</th><th>Мапа</th><th>Результат</th><th>ELO</th></tr></thead>
-          <tbody id="history-body"></tbody>
-        </table>
-      </section>
-    </div>
-
-    <!-- АКТИВНИЙ МАТЧ -->
-    <section id="match-card" class="card" style="display:none; border-color:var(--accent);">
-      <div class="row" style="justify-content:space-between;">
-        <div>
-          <h3 id="match-title">Матч</h3>
-          <div class="muted" id="match-sub"></div>
+      <!-- TAB: TEAMS -->
+      <div id="tab-teams" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Створити команду</h2>
+            <p class="sub">Отримаєш invite_code для Discord/Telegram.</p>
+            <div class="row" style="flex-direction:column;">
+              <input id="teamName" placeholder="Назва команди" />
+              <input id="teamTag" placeholder="Тег (напр. LIGA)" maxlength="6" />
+              <button onclick="createTeam()">Створити</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Увійти за кодом</h2>
+            <p class="sub">Введи інвайт-код від капітана.</p>
+            <div class="row" style="flex-direction:column;">
+              <input id="joinCode" placeholder="Код (напр. A1B2C3)" />
+              <button class="secondary" onclick="joinTeam()">Приєднатися</button>
+            </div>
+          </div>
         </div>
-        <div id="match-code" style="font-weight:800; color:var(--accent);"></div>
+        <div class="card">
+          <h2>Мої команди</h2>
+          <div id="myTeamsList" class="sub">Завантаження...</div>
+          <div id="teamMsg" class="msg"></div>
+        </div>
       </div>
 
-      <div id="veto-maps" class="maps"></div>
-
-      <div id="finish-bar" class="row" style="margin-top:16px; display:none;">
-        <button class="win" onclick="finishMatch(true)">Підтвердити перемогу (+25 ELO)</button>
-        <button class="loss" onclick="finishMatch(false)">Підтвердити поразку (-20 ELO)</button>
+      <!-- TAB: TOURNAMENTS -->
+      <div id="tab-tournaments" class="hidden">
+        <div class="card">
+          <h2>Створити турнір</h2>
+          <div class="row">
+            <input id="tourName" placeholder="Назва (напр. Liga Rivals Scrim #1)" />
+            <select id="tourFormat" style="max-width:120px;">
+              <option value="1v1">1v1</option>
+              <option value="2v2">2v2</option>
+            </select>
+            <input id="tourMax" type="number" value="8" min="2" max="64" style="max-width:110px;" />
+            <button onclick="createTournament()">Створити</button>
+          </div>
+          <div id="tourMsg" class="msg"></div>
+        </div>
+        <div class="card">
+          <h2>Список турнірів</h2>
+          <div id="tourList" class="sub">Завантаження...</div>
+        </div>
       </div>
-    </section>
 
-    <!-- ТАБЛИЦЯ ЛІДЕРІВ -->
-    <section class="card">
-      <h3>Таблиця лідерів</h3>
-      <table>
-        <thead><tr><th>#</th><th>Гравець</th><th>Roblox</th><th>ELO</th><th>W / L</th></tr></thead>
-        <tbody id="lb-body"></tbody>
-      </table>
+      <!-- TAB: LEADERBOARD -->
+      <div id="tab-leaderboard" class="hidden">
+        <div class="card">
+          <h2>Топ гравців (ELO)</h2>
+          <table>
+            <thead>
+              <tr><th>#</th><th>Нік</th><th>Roblox</th><th>ELO</th><th>W / L</th></tr>
+            </thead>
+            <tbody id="lbBody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </div>
-</div>
 
-<script type="module">
-  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+  <script>
+    const SUPABASE_URL = 'https://pwqljsuobtjytoflbezm.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_Vrhh5Z8nLKTAQU04mAz92w_RSWwJLr4';
 
-  const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
-  const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
-  const MAPS = ['Arena', 'Construction', 'Backrooms', 'Docks', 'Big Arena'];
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  const isConfigured = !SUPABASE_URL.includes('YOUR_PROJECT') && !SUPABASE_ANON_KEY.includes('YOUR_ANON_KEY');
-  if (!isConfigured) document.getElementById('config-notice').style.display = 'block';
+    const MAPS = ['Arena', 'Station', 'Docks', 'Crossroads', 'Construction'];
+    let currentUser = null;
+    let currentProfile = null;
+    let inQueue = false;
+    let activeMatch = null;
+    let queueTimer = null;
 
-  const supabase = isConfigured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-  let session = null, profile = null, inQueue = false, activeMatch = null, matchChannel = null, queueTimer = null;
-
-  const setAuthMsg = (t) => document.getElementById('auth-msg').textContent = t;
-
-  window.signUp = async () => {
-    if (!supabase) return;
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-    const username = document.getElementById('username').value.trim() || email.split('@')[0];
-    const roblox = document.getElementById('roblox').value.trim();
-    const { data, error } = await supabase.auth.signUp({ email, password });
-    if (error) return setAuthMsg(error.message);
-    if (data.user) {
-      await supabase.from('profiles').upsert({ id: data.user.id, username, roblox_handle: roblox });
-      setAuthMsg('Акаунт створено. Якщо увімкнено підтвердження пошти — перевір inbox.');
+    function showMsg(id, text, type = 'ok') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'msg ' + type;
+      el.textContent = text;
     }
-  };
 
-  window.signIn = async () => {
-    if (!supabase) return;
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) setAuthMsg(error.message);
-  };
-
-  window.signOut = async () => {
-    if (!supabase) return;
-    clearInterval(queueTimer);
-    await supabase.auth.signOut();
-  };
-
-  async function init() {
-    if (!supabase) return;
-    const { data } = await supabase.auth.getSession();
-    onSession(data.session);
-    supabase.auth.onAuthStateChange((_e, s) => onSession(s));
-  }
-
-  async function onSession(s) {
-    session = s;
-    const bar = document.getElementById('auth-bar');
-    if (!session) {
-      document.getElementById('auth-card').style.display = 'block';
-      document.getElementById('app').style.display = 'none';
-      bar.innerHTML = '';
-      return;
+    function switchTab(name, btn) {
+      ['play', 'teams', 'tournaments', 'leaderboard'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (name === 'teams') loadMyTeams();
+      if (name === 'tournaments') loadTournaments();
+      if (name === 'leaderboard') loadLeaderboard();
     }
-    document.getElementById('auth-card').style.display = 'none';
-    document.getElementById('app').style.display = 'block';
-    bar.innerHTML = `<span class="muted">${session.user.email}</span><button onclick="signOut()">Вийти</button>`;
-    await loadProfile();
-    await loadLeaderboard();
-    await loadHistory();
-    await checkActiveMatch();
-  }
 
-  async function loadProfile() {
-    const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
-    if (!data) {
-      const fallback = session.user.email.split('@')[0];
-      const { data: created } = await supabase.from('profiles')
-        .upsert({ id: session.user.id, username: fallback, roblox_handle: fallback })
-        .select().single();
-      profile = created;
-    } else profile = data;
-
-    const lvl = Math.min(10, Math.max(1, Math.floor((profile.elo - 800) / 200) + 1));
-    document.getElementById('me-name').textContent = `${profile.username} • LVL ${lvl}`;
-    document.getElementById('me-stats').textContent = `ELO ${profile.elo} • ${profile.wins}W / ${profile.losses}L • @${profile.roblox_handle || '—'}`;
-  }
-
-  async function loadLeaderboard() {
-    const { data } = await supabase.from('profiles').select('*').order('elo', { ascending: false }).limit(20);
-    document.getElementById('lb-body').innerHTML = (data || []).map((p, i) =>
-      `<tr><td>${i + 1}</td><td><b>${p.username}</b></td><td class="muted">@${p.roblox_handle || '—'}</td><td><b>${p.elo}</b></td><td>${p.wins}/${p.losses}</td></tr>`
-    ).join('');
-  }
-
-  async function loadHistory() {
-    const { data } = await supabase.from('match_history').select('*').eq('user_id', session.user.id).order('id', { ascending: false }).limit(8);
-    document.getElementById('history-body').innerHTML = (data || []).map(h =>
-      `<tr><td>${h.mode}</td><td>${h.map_name}</td><td class="${h.result === 'WIN' ? 'win-txt' : 'loss-txt'}">${h.result}</td><td>${h.elo_delta >= 0 ? '+' : ''}${h.elo_delta}</td></tr>`
-    ).join('');
-  }
-
-  window.toggleQueue = async () => {
-    const btn = document.getElementById('queue-btn');
-    const mode = document.getElementById('mode').value;
-    if (!inQueue) {
-      await supabase.from('queue').upsert({ user_id: session.user.id, mode, elo: profile.elo });
-      inQueue = true;
-      btn.textContent = 'Вийти з черги';
-      document.getElementById('queue-status').textContent = `Шукаємо суперника у ${mode}...`;
-      queueTimer = setInterval(() => tryMatch(mode), 2500);
-      tryMatch(mode);
-    } else {
-      clearInterval(queueTimer);
-      await supabase.from('queue').delete().eq('user_id', session.user.id);
-      inQueue = false;
-      btn.textContent = 'У чергу';
-      document.getElementById('queue-status').textContent = 'Статус: офлайн у черзі';
+    async function register() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const nick = document.getElementById('nick').value.trim() || email.split('@')[0];
+      const roblox = document.getElementById('roblox').value.trim();
+      if (!email || password.length < 6) {
+        return showMsg('authMsg', 'Введи email і пароль (мінімум 6 символів).', 'error');
+      }
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { nick, roblox } }
+      });
+      if (error) return showMsg('authMsg', error.message, 'error');
+      if (data.user) {
+        await sb.from('profiles').upsert({
+          id: data.user.id,
+          nick,
+          roblox,
+          elo: 1000,
+          wins: 0,
+          losses: 0
+        });
+      }
+      showMsg('authMsg', 'Реєстрація успішна! Якщо Confirm email увімкнено — підтверди пошту.', 'ok');
+      await initSession();
     }
-  };
 
-  async function tryMatch(mode) {
-    if (activeMatch) return;
-    const { data: rows } = await supabase.from('queue').select('*').eq('mode', mode).order('created_at', { ascending: true });
-    if (!rows || rows.length < 2) return;
-    const mine = rows.find(r => r.user_id === session.user.id);
-    const opp = rows.find(r => r.user_id !== session.user.id);
-    if (!mine || !opp) return;
+    async function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showMsg('authMsg', error.message, 'error');
+      await initSession();
+    }
 
-    // Детермінований лідер створює матч, щоб не було дубля
-    if (session.user.id < opp.user_id) {
-      const { data: match } = await supabase.from('matches').insert({
-        mode, player1: session.user.id, player2: opp.user_id, turn: session.user.id
-      }).select().single();
-      if (match) {
-        await supabase.from('queue').delete().in('user_id', [session.user.id, opp.user_id]);
-        subscribeMatch(match);
+    async function logout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function initSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        document.getElementById('authSection').classList.remove('hidden');
+        document.getElementById('appSection').classList.add('hidden');
+        document.getElementById('userBar').classList.add('hidden');
+        return;
+      }
+      currentUser = session.user;
+      let { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+      if (!prof) {
+        const meta = currentUser.user_metadata || {};
+        const { data: created } = await sb.from('profiles').upsert({
+          id: currentUser.id,
+          nick: meta.nick || currentUser.email.split('@')[0],
+          roblox: meta.roblox || '',
+          elo: 1000,
+          wins: 0,
+          losses: 0
+        }).select().single();
+        prof = created;
+      }
+      currentProfile = prof || { nick: currentUser.email, elo: 1000, wins: 0, losses: 0 };
+      document.getElementById('navNick').textContent = currentProfile.nick;
+      document.getElementById('navElo').textContent = currentProfile.elo;
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      document.getElementById('userBar').classList.remove('hidden');
+    }
+
+    async function toggleQueue() {
+      const btn = document.getElementById('btnQueue');
+      const status = document.getElementById('queueStatus');
+      const mode = document.getElementById('queueMode').value;
+
+      if (!inQueue) {
+        const { error } = await sb.from('queue').upsert({
+          user_id: currentUser.id,
+          mode,
+          elo: currentProfile.elo
+        });
+        if (error) return showMsg('playMsg', 'Помилка черги (перевір SQL.sql): ' + error.message, 'error');
+        inQueue = true;
+        btn.textContent = 'Вийти з черги';
+        btn.classList.add('secondary');
+        status.textContent = 'Пошук суперника...';
+        status.classList.add('live');
+        showMsg('playMsg', 'Ти в черзі ' + mode + '. Очікуємо суперника...', 'ok');
+        queueTimer = setInterval(() => checkMatch(mode), 2500);
+      } else {
+        await sb.from('queue').delete().eq('user_id', currentUser.id);
+        inQueue = false;
+        clearInterval(queueTimer);
+        btn.textContent = 'Знайти матч';
+        btn.classList.remove('secondary');
+        status.textContent = 'Не в черзі';
+        status.classList.remove('live');
       }
     }
-  }
 
-  async function checkActiveMatch() {
-    const { data } = await supabase.from('matches').select('*')
-      .or(`player1.eq.${session.user.id},player2.eq.${session.user.id}`)
-      .eq('status', 'veto').order('created_at', { ascending: false }).limit(1);
-    if (data && data[0]) subscribeMatch(data[0]);
-  }
+    async function checkMatch(mode) {
+      const { data: q } = await sb.from('queue').select('*').eq('mode', mode);
+      if (q && q.length >= 2) {
+        const opponent = q.find(x => x.user_id !== currentUser.id);
+        if (opponent) {
+          clearInterval(queueTimer);
+          inQueue = false;
+          await sb.from('queue').delete().eq('user_id', currentUser.id);
+          activeMatch = {
+            id: Math.floor(1000 + Math.random() * 9000),
+            mode,
+            banned: [],
+            picked: null
+          };
+          renderMatch(opponent);
+        }
+      }
+    }
 
-  function subscribeMatch(match) {
-    clearInterval(queueTimer);
-    inQueue = false;
-    document.getElementById('queue-btn').textContent = 'У чергу';
-    activeMatch = match;
-    renderMatch();
+    function renderMatch(opponent) {
+      document.getElementById('matchCard').classList.remove('hidden');
+      document.getElementById('matchIdLabel').textContent = 'MATCH #' + activeMatch.id;
+      document.getElementById('matchPlayers').textContent =
+        `${currentProfile.nick} (${currentProfile.elo}) vs Суперник (${opponent ? opponent.elo : 1000})`;
+      const pool = document.getElementById('mapPool');
+      pool.innerHTML = '';
+      MAPS.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'map-card';
+        if (activeMatch.banned.includes(m)) div.classList.add('banned');
+        if (activeMatch.picked === m) div.classList.add('picked');
+        div.textContent = m;
+        div.onclick = () => banMap(m);
+        pool.appendChild(div);
+      });
+    }
 
-    if (matchChannel) supabase.removeChannel(matchChannel);
-    matchChannel = supabase.channel('match-' + match.id)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'matches', filter: `id=eq.${match.id}` },
-        payload => { activeMatch = payload.new; renderMatch(); })
-      .subscribe();
-  }
+    function banMap(mapName) {
+      if (!activeMatch || activeMatch.picked || activeMatch.banned.includes(mapName)) return;
+      activeMatch.banned.push(mapName);
+      const remaining = MAPS.filter(m => !activeMatch.banned.includes(m));
+      if (remaining.length === 1) activeMatch.picked = remaining[0];
+      renderMatch();
+    }
 
-  function renderMatch() {
-    const card = document.getElementById('match-card');
-    if (!activeMatch) { card.style.display = 'none'; return; }
-    card.style.display = 'block';
+    async function finishMatch(won) {
+      const delta = won ? 25 : -20;
+      const newElo = Math.max(100, (currentProfile.elo || 1000) + delta);
+      const wins = (currentProfile.wins || 0) + (won ? 1 : 0);
+      const losses = (currentProfile.losses || 0) + (won ? 0 : 1);
+      await sb.from('profiles').update({ elo: newElo, wins, losses }).eq('id', currentUser.id);
+      currentProfile.elo = newElo;
+      currentProfile.wins = wins;
+      currentProfile.losses = losses;
+      document.getElementById('navElo').textContent = newElo;
+      document.getElementById('matchCard').classList.add('hidden');
+      document.getElementById('btnQueue').textContent = 'Знайти матч';
+      document.getElementById('btnQueue').classList.remove('secondary');
+      document.getElementById('queueStatus').textContent = 'Не в черзі';
+      document.getElementById('queueStatus').classList.remove('live');
+      showMsg('playMsg', won ? `Перемога! +25 ELO (тепер ${newElo})` : `Поразка. -20 ELO (тепер ${newElo})`, won ? 'ok' : 'error');
+    }
 
-    const banned = activeMatch.banned_maps || [];
-    const remaining = MAPS.filter(m => !banned.includes(m));
-    const isMyTurn = activeMatch.turn === session.user.id && remaining.length > 1 && activeMatch.status === 'veto';
+    async function createTeam() {
+      const name = document.getElementById('teamName').value.trim();
+      const tag = document.getElementById('teamTag').value.trim().toUpperCase();
+      if (!name || !tag) return showMsg('teamMsg', 'Введи назву і тег команди.', 'error');
+      const invite_code = Math.random().toString(36).substring(2, 8).toUpperCase();
+      const { data: team, error } = await sb.from('teams').insert({
+        name, tag, captain_id: currentUser.id, invite_code
+      }).select().single();
+      if (error) return showMsg('teamMsg', error.message, 'error');
+      await sb.from('team_members').insert({ team_id: team.id, user_id: currentUser.id });
+      showMsg('teamMsg', `Команду створено! Інвайт-код: ${invite_code}`, 'ok');
+      loadMyTeams();
+    }
 
-    document.getElementById('match-title').textContent = `${activeMatch.mode} • ${activeMatch.status.toUpperCase()}`;
-    document.getElementById('match-code').textContent = `Сервер: ${activeMatch.server_code}`;
-    document.getElementById('match-sub').textContent = activeMatch.picked_map
-      ? `Обрано мапу: ${activeMatch.picked_map}. Заходь у Roblox RIVALS і підтвердь результат.`
-      : (isMyTurn ? 'Твій хід — забань мапу' : 'Хід суперника...');
+    async function joinTeam() {
+      const code = document.getElementById('joinCode').value.trim().toUpperCase();
+      if (!code) return showMsg('teamMsg', 'Введи код.', 'error');
+      const { data: team, error } = await sb.from('teams').select('*').eq('invite_code', code).single();
+      if (error || !team) return showMsg('teamMsg', 'Команду з таким кодом не знайдено.', 'error');
+      const { error: err2 } = await sb.from('team_members').insert({ team_id: team.id, user_id: currentUser.id });
+      if (err2) return showMsg('teamMsg', err2.message, 'error');
+      showMsg('teamMsg', `Ти приєднався до ${team.name} [${team.tag}]!`, 'ok');
+      loadMyTeams();
+    }
 
-    const mapsEl = document.getElementById('veto-maps');
-    mapsEl.innerHTML = MAPS.map(m => {
-      const cls = ['map-btn'];
-      if (banned.includes(m)) cls.push('banned');
-      if (activeMatch.picked_map === m) cls.push('picked');
-      return `<button class="${cls.join(' ')}" ${!isMyTurn ? 'disabled' : ''} onclick="banMap('${m}')">${m}</button>`;
-    }).join('');
+    async function loadMyTeams() {
+      const el = document.getElementById('myTeamsList');
+      const { data: members } = await sb.from('team_members').select('team_id, teams(name, tag, invite_code)').eq('user_id', currentUser.id);
+      if (!members || !members.length) {
+        el.textContent = 'Ти ще не в жодній команді.';
+        return;
+      }
+      el.innerHTML = members.map(m =>
+        `<div style="padding:8px 0;border-bottom:1px solid #252830;"><b>[${m.teams.tag}] ${m.teams.name}</b> — код: <code>${m.teams.invite_code}</code></div>`
+      ).join('');
+    }
 
-    document.getElementById('finish-bar').style.display = activeMatch.picked_map && activeMatch.status === 'veto' ? 'flex' : 'none';
-  }
+    async function createTournament() {
+      const name = document.getElementById('tourName').value.trim();
+      const format = document.getElementById('tourFormat').value;
+      const max_teams = parseInt(document.getElementById('tourMax').value, 10) || 8;
+      if (!name) return showMsg('tourMsg', 'Введи назву турніру.', 'error');
+      const { error } = await sb.from('tournaments').insert({
+        name, format, max_teams, created_by: currentUser.id
+      });
+      if (error) return showMsg('tourMsg', error.message, 'error');
+      showMsg('tourMsg', 'Турнір створено!', 'ok');
+      loadTournaments();
+    }
 
-  window.banMap = async (mapName) => {
-    if (!activeMatch || activeMatch.turn !== session.user.id) return;
-    const banned = [...(activeMatch.banned_maps || []), mapName];
-    const remaining = MAPS.filter(m => !banned.includes(m));
-    const opp = activeMatch.player1 === session.user.id ? activeMatch.player2 : activeMatch.player1;
-    const patch = { banned_maps: banned, turn: opp };
-    if (remaining.length === 1) patch.picked_map = remaining[0];
-    const { data } = await supabase.from('matches').update(patch).eq('id', activeMatch.id).select().single();
-    if (data) { activeMatch = data; renderMatch(); }
-  };
+    async function loadTournaments() {
+      const el = document.getElementById('tourList');
+      const { data } = await sb.from('tournaments').select('*').order('created_at', { ascending: false });
+      if (!data || !data.length) {
+        el.textContent = 'Поки що турнірів немає.';
+        return;
+      }
+      el.innerHTML = data.map(t =>
+        `<div style="padding:10px 0;border-bottom:1px solid #252830;display:flex;justify-content:space-between;align-items:center;">
+          <span><b>${t.name}</b> (${t.format}, до ${t.max_teams} команд)</span>
+          <span class="status-pill">Відкритий</span>
+        </div>`
+      ).join('');
+    }
 
-  window.finishMatch = async (won) => {
-    if (!activeMatch) return;
-    const delta = won ? 25 : -20;
-    const newElo = Math.max(100, profile.elo + delta);
-    await supabase.from('profiles').update({
-      elo: newElo,
-      wins: profile.wins + (won ? 1 : 0),
-      losses: profile.losses + (won ? 0 : 1)
-    }).eq('id', session.user.id);
+    async function loadLeaderboard() {
+      const tbody = document.getElementById('lbBody');
+      const { data } = await sb.from('profiles').select('nick, roblox, elo, wins, losses').order('elo', { ascending: false }).limit(50);
+      if (!data || !data.length) {
+        tbody.innerHTML = '<tr><td colspan="5">Гравців ще немає</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map((p, i) =>
+        `<tr><td>${i + 1}</td><td>${p.nick}</td><td>${p.roblox || '-'}</td><td><b>${p.elo}</b></td><td>${p.wins} / ${p.losses}</td></tr>`
+      ).join('');
+    }
 
-    await supabase.from('match_history').insert({
-      user_id: session.user.id,
-      mode: activeMatch.mode,
-      map_name: activeMatch.picked_map || 'Arena',
-      result: won ? 'WIN' : 'LOSS',
-      elo_delta: delta
-    });
-
-    await supabase.from('matches').update({
-      status: 'finished',
-      winner: won ? session.user.id : null
-    }).eq('id', activeMatch.id);
-
-    activeMatch = null;
-    document.getElementById('match-card').style.display = 'none';
-    await loadProfile();
-    await loadLeaderboard();
-    await loadHistory();
-  };
-
-  init();
-</script>
+    initSession();
+  </script>
 </body>
 </html>
