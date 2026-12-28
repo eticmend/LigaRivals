@@ -179,7 +179,6 @@
     .lvl-mid { background: #3b82f6; color: #fff; }
     .lvl-high { background: var(--accent); color: #fff; }
 
-    /* CHAT */
     .chat-box {
       background: #0b0d12;
       border: 1px solid var(--border);
@@ -363,23 +362,33 @@
       <!-- TAB: TOURNAMENTS -->
       <div id="tab-tournaments" class="hidden">
         <div class="card">
-          <h2>Створити турнір</h2>
-          <div class="row">
-            <input id="tourName" placeholder="Назва турніру (напр. Liga Rivals Cup #1)" />
-            <select id="tourFormat" style="max-width:130px;">
-              <option value="1v1">1v1</option>
-              <option value="2v2">2v2</option>
-              <option value="3v3">3v3</option>
-              <option value="4v4">4v4</option>
-              <option value="5v5">5v5</option>
-            </select>
-            <input id="tourMax" type="number" value="8" min="2" max="64" style="max-width:110px;" />
-            <button onclick="createTournament()">Створити</button>
+          <h2>Створити турнір / Запит адміну</h2>
+          <p class="sub">Звичайні гравці надсилають запит на створення турніру — адмін схвалює або відхиляє.</p>
+          <div class="col">
+            <div class="row">
+              <input id="tourName" placeholder="Назва турніру (напр. Liga Rivals Cup #1)" />
+              <select id="tourFormat" style="max-width:130px;">
+                <option value="1v1">1v1</option>
+                <option value="2v2">2v2</option>
+                <option value="3v3">3v3</option>
+                <option value="4v4">4v4</option>
+                <option value="5v5">5v5</option>
+              </select>
+              <input id="tourMax" type="number" value="8" min="2" max="64" style="max-width:110px;" />
+            </div>
+            <input id="tourNote" placeholder="Коментар для адміна (призовий фонд / дата / правила)" />
+            <button id="btnCreateTour" onclick="createTournament()">Надіслати запит на турнір</button>
           </div>
           <div id="tourMsg" class="msg"></div>
         </div>
+
         <div class="card">
-          <h2>Активні турніри (соло або командою)</h2>
+          <h2>Вхідні заявки в турніри (організатор / адмін)</h2>
+          <div id="tourRequestsList" class="sub">Немає активних заявок.</div>
+        </div>
+
+        <div class="card">
+          <h2>Активні турніри (вступ за заявкою)</h2>
           <div id="tourList" class="sub">Завантаження...</div>
         </div>
       </div>
@@ -429,6 +438,12 @@
           <h2>Запити на створення кіберкоманд (ESPORTS)</h2>
           <p class="sub">Виріши, чи схвалювати запит гравця на створення офіційної команди.</p>
           <div id="adminTeamReqList" class="sub">Завантаження...</div>
+        </div>
+
+        <div class="card">
+          <h2>Запити на створення турнірів</h2>
+          <p class="sub">Схвалюй або відхиляй запити гравців на проведення нових турнірів.</p>
+          <div id="adminTourReqList" class="sub">Завантаження...</div>
         </div>
 
         <div class="card">
@@ -498,7 +513,12 @@
     function updateTeamBtnText() {
       const t = document.getElementById('teamType').value;
       document.getElementById('btnCreateTeam').textContent =
-        t === 'esports' ? 'Надіслати запит на ESPORTS команду' : 'Створити паті';
+        (t === 'esports' && !isAdmin) ? 'Надіслати запит на ESPORTS команду' : 'Створити команду / паті';
+    }
+
+    function updateTourBtnText() {
+      const btn = document.getElementById('btnCreateTour');
+      if (btn) btn.textContent = isAdmin ? 'Створити турнір' : 'Надіслати запит на турнір';
     }
 
     function copyCode(code) {
@@ -567,7 +587,13 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tournaments' }, () => {
           if (activeTab === 'tournaments') loadTournaments();
         })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tournament_participants' }, () => {
+          if (activeTab === 'tournaments') loadTournaments();
+        })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'team_creation_requests' }, () => {
+          if (activeTab === 'admin' && isAdmin) loadAdminPanel();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tournament_creation_requests' }, () => {
           if (activeTab === 'admin' && isAdmin) loadAdminPanel();
         })
         .subscribe();
@@ -637,6 +663,8 @@
       isAdmin = shouldBeAdmin || currentProfile.role === 'admin';
 
       updateProfileUI();
+      updateTeamBtnText();
+      updateTourBtnText();
       document.getElementById('navRoleBadge').classList.toggle('hidden', !isAdmin);
       document.getElementById('adminTabBtn').classList.toggle('hidden', !isAdmin);
       document.getElementById('adminNewsCreator').classList.toggle('hidden', !isAdmin);
@@ -858,12 +886,25 @@
       loadChatMessages();
     }
 
-    // TOURNAMENTS (SOLO + TEAM)
+    // TOURNAMENTS (REQUEST CREATE + REQUEST JOIN)
     async function createTournament() {
       const name = document.getElementById('tourName').value.trim();
       const format = document.getElementById('tourFormat').value;
       const max_teams = parseInt(document.getElementById('tourMax').value, 10) || 8;
+      const note = document.getElementById('tourNote')?.value.trim() || '';
       if (!name) return showMsg('tourMsg', 'Введи назву турніру.', 'error');
+
+      if (!isAdmin) {
+        const { error } = await sb.from('tournament_creation_requests').insert({
+          user_id: currentUser.id, name, format, max_teams, note, status: 'pending'
+        });
+        if (error) return showMsg('tourMsg', 'Помилка запиту: ' + error.message, 'error');
+        document.getElementById('tourName').value = '';
+        if (document.getElementById('tourNote')) document.getElementById('tourNote').value = '';
+        showMsg('tourMsg', `Запит на створення турніру "${name}" відправлено адміну!`, 'ok');
+        return;
+      }
+
       const { error } = await sb.from('tournaments').insert({ name, format, max_teams, created_by: currentUser.id });
       if (error) return showMsg('tourMsg', error.message, 'error');
       showMsg('tourMsg', 'Турнір створено!', 'ok');
@@ -872,11 +913,11 @@
 
     async function joinTournament(tournamentId, teamId = null) {
       const { error } = await sb.from('tournament_participants').upsert(
-        { tournament_id: tournamentId, user_id: currentUser.id, team_id: teamId || null },
+        { tournament_id: tournamentId, user_id: currentUser.id, team_id: teamId || null, status: 'pending' },
         { onConflict: 'tournament_id,user_id' }
       );
       if (error) return showMsg('tourMsg', error.message, 'error');
-      showMsg('tourMsg', teamId ? 'Команду зареєстровано на турнір!' : 'Ти зареєстрований на турнір!', 'ok');
+      showMsg('tourMsg', 'Заявку на участь у турнірі надіслано!', 'ok');
       loadTournaments();
     }
 
@@ -885,34 +926,76 @@
       loadTournaments();
     }
 
+    async function handleTourParticipantRequest(partId, approve) {
+      if (approve) {
+        await sb.from('tournament_participants').update({ status: 'approved' }).eq('id', partId);
+        showMsg('tourMsg', 'Учасника прийнято в турнір!', 'ok');
+      } else {
+        await sb.from('tournament_participants').delete().eq('id', partId);
+        showMsg('tourMsg', 'Заявку відхилено.', 'ok');
+      }
+      loadTournaments();
+    }
+
     async function loadTournaments() {
       const el = document.getElementById('tourList');
-      const [{ data: tours }, { data: parts }, { data: teams }] = await Promise.all([
+      const reqEl = document.getElementById('tourRequestsList');
+      const [{ data: tours }, { data: parts }, { data: teams }, { data: profiles }] = await Promise.all([
         sb.from('tournaments').select('*').order('created_at', { ascending: false }),
-        sb.from('tournament_participants').select('tournament_id, user_id, team_id'),
-        sb.from('teams').select('*')
+        sb.from('tournament_participants').select('id, tournament_id, user_id, team_id, status'),
+        sb.from('teams').select('*'),
+        sb.from('profiles').select('id, nick, elo')
       ]);
+
       const myTeams = (teams || []).filter(t => isAdmin || t.captain_id === currentUser.id);
+      const tMap = Object.fromEntries((tours || []).map(t => [t.id, t]));
+      const teamMap = Object.fromEntries((teams || []).map(t => [t.id, t]));
+      const pMap = Object.fromEntries((profiles || []).map(p => [p.id, p]));
+
+      if (reqEl) {
+        const pendingReqs = (parts || []).filter(p =>
+          p.status === 'pending' && tMap[p.tournament_id] && (isAdmin || tMap[p.tournament_id].created_by === currentUser.id)
+        );
+        reqEl.innerHTML = !pendingReqs.length ? 'Немає активних заявок.' : pendingReqs.map(r => {
+          const tr = tMap[r.tournament_id];
+          const tm = r.team_id ? teamMap[r.team_id] : null;
+          const who = tm ? `[${tm.tag}] ${tm.name}` : (pMap[r.user_id]?.nick || 'Гравець');
+          return `
+            <div class="list-item">
+              <span><b>${who}</b> подав заявку в <b>${tr.name}</b></span>
+              <div class="row">
+                <button class="sm success" onclick="handleTourParticipantRequest('${r.id}', true)">Схвалити</button>
+                <button class="sm danger" onclick="handleTourParticipantRequest('${r.id}', false)">Відхилити</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       if (!tours || !tours.length) { el.textContent = 'Турнірів ще немає.'; return; }
 
       el.innerHTML = tours.map(t => {
         const tParts = (parts || []).filter(p => p.tournament_id === t.id);
-        const joined = tParts.some(p => p.user_id === currentUser.id);
-        const full = tParts.length >= t.max_teams;
+        const approvedCount = tParts.filter(p => p.status === 'approved').length;
+        const myEntry = tParts.find(p => p.user_id === currentUser.id);
+        const full = approvedCount >= t.max_teams;
         const teamOptions = myTeams.map(tm => `<option value="${tm.id}">[${tm.tag}] ${tm.name}</option>`).join('');
+
         return `
           <div class="list-item">
-            <span><b>${t.name}</b> — ${t.format} | Учасників: <b>${tParts.length} / ${t.max_teams}</b></span>
+            <span><b>${t.name}</b> — ${t.format} | Підтверджено: <b>${approvedCount} / ${t.max_teams}</b></span>
             <div class="row">
-              ${joined
-                ? `<button class="sm secondary" onclick="leaveTournament('${t.id}')">Вийти</button>`
+              ${myEntry
+                ? (myEntry.status === 'approved'
+                    ? `<span class="pill live">У турнірі</span><button class="sm secondary" onclick="leaveTournament('${t.id}')">Вийти</button>`
+                    : `<span class="pill">Очікує схвалення</span><button class="sm secondary" onclick="leaveTournament('${t.id}')">Скасувати</button>`)
                 : full
                   ? `<span class="pill">Місць немає</span>`
                   : `
-                    <button class="sm success" onclick="joinTournament('${t.id}', null)">Соло</button>
+                    <button class="sm success" onclick="joinTournament('${t.id}', null)">Заявка (Соло)</button>
                     ${teamOptions ? `
                       <select id="tTeam_${t.id}" style="min-width:130px;padding:6px 8px;font-size:0.8rem;">${teamOptions}</select>
-                      <button class="sm" onclick="joinTournament('${t.id}', document.getElementById('tTeam_${t.id}').value)">Вступити командою</button>
+                      <button class="sm" onclick="joinTournament('${t.id}', document.getElementById('tTeam_${t.id}').value)">Заявка командою</button>
                     ` : ''}
                   `
               }
@@ -988,11 +1071,14 @@
     // ADMIN
     async function loadAdminPanel() {
       const reqEl = document.getElementById('adminTeamReqList');
-      const [{ data: creqs }, { data: users }] = await Promise.all([
+      const tReqEl = document.getElementById('adminTourReqList');
+      const [{ data: creqs }, { data: treqs }, { data: users }] = await Promise.all([
         sb.from('team_creation_requests').select('*').eq('status', 'pending').order('created_at', { ascending: false }),
+        sb.from('tournament_creation_requests').select('*').eq('status', 'pending').order('created_at', { ascending: false }),
         sb.from('profiles').select('*').order('elo', { ascending: false })
       ]);
       const pMap = Object.fromEntries((users || []).map(u => [u.id, u]));
+
       reqEl.innerHTML = (!creqs || !creqs.length) ? 'Немає нових запитів на кіберкоманди.' : creqs.map(r => `
         <div class="list-item">
           <div>
@@ -1002,6 +1088,19 @@
           <div class="row">
             <button class="sm success" onclick="handleTeamCreation('${r.id}',true)">Схвалити</button>
             <button class="sm danger" onclick="handleTeamCreation('${r.id}',false)">Відхилити</button>
+          </div>
+        </div>
+      `).join('');
+
+      tReqEl.innerHTML = (!treqs || !treqs.length) ? 'Немає нових запитів на турніри.' : treqs.map(r => `
+        <div class="list-item">
+          <div>
+            <span class="pill live">${r.format}</span> <b>${r.name}</b> (до ${r.max_teams}) від <b>${pMap[r.user_id]?.nick || 'Гравець'}</b>
+            ${r.note ? `<div style="font-size:0.8rem;color:var(--muted);">Коментар: ${r.note}</div>` : ''}
+          </div>
+          <div class="row">
+            <button class="sm success" onclick="handleTourCreation('${r.id}',true)">Схвалити</button>
+            <button class="sm danger" onclick="handleTourCreation('${r.id}',false)">Відхилити</button>
           </div>
         </div>
       `).join('');
@@ -1043,9 +1142,27 @@
         }
       } else {
         await sb.from('team_creation_requests').delete().eq('id', reqId);
-        showMsg('adminMsg', 'Запит відхилено.', 'ok');
+        showMsg('adminMsg', 'Запит на команду відхилено.', 'ok');
       }
       loadAdminPanel();
+    }
+
+    async function handleTourCreation(reqId, approve) {
+      if (approve) {
+        const { data: r } = await sb.from('tournament_creation_requests').select('*').eq('id', reqId).single();
+        if (r) {
+          await sb.from('tournaments').insert({
+            name: r.name, format: r.format, max_teams: r.max_teams, created_by: r.user_id
+          });
+          await sb.from('tournament_creation_requests').update({ status: 'approved' }).eq('id', reqId);
+          showMsg('adminMsg', `Турнір "${r.name}" схвалено й створено!`, 'ok');
+        }
+      } else {
+        await sb.from('tournament_creation_requests').delete().eq('id', reqId);
+        showMsg('adminMsg', 'Запит на турнір відхилено.', 'ok');
+      }
+      loadAdminPanel();
+      loadTournaments();
     }
 
     async function adminAddElo(id, newElo) {
