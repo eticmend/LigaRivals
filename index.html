@@ -33,41 +33,44 @@
       padding: 18px 14px 64px;
       line-height: 1.45;
     }
-    .container { max-width: 1100px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
 
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 14px 18px;
-      background: rgba(18, 21, 27, 0.85);
+      background: rgba(18, 21, 27, 0.88);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
       gap: 12px;
       position: sticky;
       top: 10px;
       z-index: 20;
     }
-    .logo {
-      font-size: 1.45rem;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .logo { font-size: 1.42rem; font-weight: 900; letter-spacing: 0.6px; display: flex; align-items: center; gap: 8px; }
     .logo span { color: var(--accent); }
-    .logo-badge {
-      font-size: 0.65rem;
-      background: rgba(255, 85, 0, 0.16);
-      color: var(--accent);
-      border: 1px solid rgba(255, 85, 0, 0.4);
-      padding: 2px 7px;
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 2px 8px;
       border-radius: 999px;
       font-weight: 800;
+    }
+    .live-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
     }
     .user-bar { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; flex-wrap: wrap; }
     .elo-badge {
@@ -100,28 +103,18 @@
       margin-bottom: 16px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
-    h2 { font-size: 1.18rem; margin-bottom: 6px; font-weight: 800; }
+    h2 { font-size: 1.16rem; margin-bottom: 6px; font-weight: 800; }
     h3 { font-size: 0.98rem; margin: 14px 0 8px; color: var(--text); }
     .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .col { display: flex; flex-direction: column; gap: 10px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .stat-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .stat-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .stat-val { font-size: 1.35rem; font-weight: 900; margin-top: 4px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-val { font-size: 1.32rem; font-weight: 900; margin-top: 4px; }
 
-    input, select {
+    input, select, textarea {
       background: #0b0d12;
       border: 1px solid var(--border);
       color: var(--text);
@@ -131,8 +124,10 @@
       flex: 1;
       min-width: 140px;
       outline: none;
+      font-family: inherit;
     }
-    input:focus, select:focus {
+    textarea { min-height: 82px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.15);
     }
@@ -154,44 +149,13 @@
     button.success { background: var(--green); color: #052e16; }
     button.sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 8px; }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(255, 85, 0, 0.35);
-    }
+    .tab-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); flex-shrink: 0; }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(255, 85, 0, 0.35); }
 
-    .map-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
-      gap: 10px;
-      margin: 14px 0;
-    }
-    .map-card {
-      background: #0b0d12;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px 10px;
-      text-align: center;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .map-card:hover:not(.banned) { border-color: var(--accent); }
+    .map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 10px; margin: 14px 0; }
+    .map-card { background: #0b0d12; border: 1px solid var(--border); border-radius: 10px; padding: 15px 10px; text-align: center; font-weight: 800; cursor: pointer; }
     .map-card.banned { opacity: 0.3; text-decoration: line-through; cursor: not-allowed; border-color: var(--red); }
     .map-card.picked { border-color: var(--green); background: rgba(34, 197, 94, 0.14); color: #86efac; }
 
@@ -199,58 +163,49 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 540px; }
     th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
-    tr:last-child td { border-bottom: none; }
 
-    .msg {
-      margin-top: 12px;
-      font-size: 0.88rem;
-      padding: 10px 12px;
-      border-radius: 10px;
-      display: none;
-    }
+    .msg { margin-top: 12px; font-size: 0.88rem; padding: 10px 12px; border-radius: 10px; display: none; }
     .msg.error { display: block; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
     .msg.ok { display: block; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.4); color: #86efac; }
     .hidden { display: none !important; }
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: #1f2430;
-    }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: #1f2430; }
     .pill.live { background: rgba(34,197,94,0.16); color: #86efac; }
     .pill.loss { background: rgba(239,68,68,0.16); color: #fca5a5; }
     .pill.esports { background: rgba(255,85,0,0.16); color: #fdba74; }
     .pill.party { background: rgba(59,130,246,0.16); color: #93c5fd; }
-    .list-item {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .list-item { padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .list-item:last-child { border-bottom: none; }
-    .lvl {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      font-size: 0.74rem;
-      font-weight: 900;
-      background: #272b34;
-    }
+    .lvl { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-size: 0.74rem; font-weight: 900; background: #272b34; }
     .lvl-mid { background: #3b82f6; color: #fff; }
     .lvl-high { background: var(--accent); color: #fff; }
+
+    /* CHAT */
+    .chat-box {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      height: 290px;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chat-msg {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+    }
+    .chat-msg.mine { border-color: rgba(255, 85, 0, 0.45); background: rgba(255, 85, 0, 0.08); }
+    .chat-meta { font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; display: flex; justify-content: space-between; }
 
     @media (max-width: 640px) {
       body { padding: 12px 10px 54px; }
       header { position: static; padding: 12px 14px; }
-      .logo { font-size: 1.25rem; }
+      .logo { font-size: 1.22rem; }
       .card { padding: 16px; }
       .row > input, .row > select, .row > button { width: 100%; flex: none; }
       .user-bar { width: 100%; justify-content: space-between; }
@@ -260,7 +215,7 @@
 <body>
   <div class="container">
     <header>
-      <div class="logo">LIGA <span>RIVALS</span> <span class="logo-badge">PRO</span></div>
+      <div class="logo">LIGA <span>RIVALS</span> <span class="live-dot">AUTO-SYNC</span></div>
       <div id="userBar" class="user-bar hidden">
         <span id="navRoleBadge" class="admin-badge hidden">ADMIN</span>
         <span id="navNick" style="font-weight:700;">—</span>
@@ -288,8 +243,9 @@
     <section id="appSection" class="hidden">
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('play', this)">Черга і Матч</button>
-        <button class="tab-btn" onclick="switchTab('teams', this)">Команди і Паті</button>
+        <button class="tab-btn" onclick="switchTab('teams', this)">Команди і Чат</button>
         <button class="tab-btn" onclick="switchTab('tournaments', this)">Турніри</button>
+        <button class="tab-btn" onclick="switchTab('news', this)">Новини</button>
         <button class="tab-btn" onclick="switchTab('leaderboard', this)">Рейтинг</button>
         <button id="adminTabBtn" class="tab-btn hidden" onclick="switchTab('admin', this)" style="border-color:var(--gold);color:var(--gold);">Адмін-панель</button>
       </div>
@@ -297,22 +253,10 @@
       <!-- TAB: PLAY -->
       <div id="tab-play">
         <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">Поточне ELO</div>
-            <div class="stat-val" id="statElo">500</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Рівень FACEIT</div>
-            <div class="stat-val" id="statLvl">1</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">W / L</div>
-            <div class="stat-val" id="statWL">0 / 0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Winrate</div>
-            <div class="stat-val" id="statWr" style="color:var(--accent);">0%</div>
-          </div>
+          <div class="stat-box"><div class="stat-label">Поточне ELO</div><div class="stat-val" id="statElo">500</div></div>
+          <div class="stat-box"><div class="stat-label">Рівень FACEIT</div><div class="stat-val" id="statLvl">1</div></div>
+          <div class="stat-box"><div class="stat-label">W / L</div><div class="stat-val" id="statWL">0 / 0</div></div>
+          <div class="stat-box"><div class="stat-label">Winrate</div><div class="stat-val" id="statWr" style="color:var(--accent);">0%</div></div>
         </div>
 
         <div class="card">
@@ -351,16 +295,16 @@
         </div>
       </div>
 
-      <!-- TAB: TEAMS -->
+      <!-- TAB: TEAMS & CHAT -->
       <div id="tab-teams" class="hidden">
         <div class="grid-2">
           <div class="card">
             <h2>Створити паті / Запит на ESPORTS</h2>
-            <p class="sub"><b>Звичайне паті</b> створюється одразу. <b>Кіберспортивна команда</b> — через запит, який схвалює адмін.</p>
+            <p class="sub"><b>Паті</b> створюється одразу. <b>Кіберкоманда</b> — тільки через запит, який розглядає адмін.</p>
             <div class="col">
               <input id="teamName" placeholder="Назва команди або паті" />
               <input id="teamTag" placeholder="Тег (напр. NAVI)" maxlength="6" />
-              <input id="teamNote" placeholder="Коментар для адміна (Discord / опис)" />
+              <input id="teamNote" placeholder="Коментар для адміна (Discord / склад)" />
               <div class="row">
                 <select id="teamType" onchange="updateTeamBtnText()">
                   <option value="party">Звичайне паті (миттєво)</option>
@@ -384,6 +328,23 @@
               <input id="joinCode" placeholder="Код команди (напр. A1B2C3)" />
               <button class="secondary" onclick="requestJoinTeam()">Надіслати заявку</button>
             </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Міні-чат команди / паті</h2>
+          <div class="row" style="margin-bottom:10px;">
+            <select id="chatTeamSelect" onchange="loadChatMessages()">
+              <option value="">Обери команду або паті...</option>
+            </select>
+            <button class="sm secondary" onclick="loadChatMessages()">Оновити чат</button>
+          </div>
+          <div id="chatBox" class="chat-box">
+            <div class="sub">Обери команду або паті, щоб відкрити чат.</div>
+          </div>
+          <div class="row">
+            <input id="chatInput" placeholder="Напиши повідомлення в чат..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
+            <button onclick="sendChatMessage()">Надіслати</button>
           </div>
         </div>
 
@@ -418,8 +379,32 @@
           <div id="tourMsg" class="msg"></div>
         </div>
         <div class="card">
-          <h2>Активні турніри</h2>
+          <h2>Активні турніри (соло або командою)</h2>
           <div id="tourList" class="sub">Завантаження...</div>
+        </div>
+      </div>
+
+      <!-- TAB: NEWS -->
+      <div id="tab-news" class="hidden">
+        <div id="adminNewsCreator" class="card hidden">
+          <h2>Опублікувати новину (Адмін)</h2>
+          <div class="col">
+            <div class="row">
+              <input id="newsTitle" placeholder="Заголовок новини" />
+              <select id="newsTag" style="max-width:150px;">
+                <option value="UPDATE">UPDATE</option>
+                <option value="TOURNAMENT">TOURNAMENT</option>
+                <option value="ESPORTS">ESPORTS</option>
+              </select>
+            </div>
+            <textarea id="newsBody" placeholder="Текст новини або анонсу..."></textarea>
+            <button onclick="createNews()">Опублікувати</button>
+          </div>
+          <div id="newsMsg" class="msg"></div>
+        </div>
+        <div class="card">
+          <h2>Новини Liga Rivals</h2>
+          <div id="newsList" class="sub">Завантаження...</div>
         </div>
       </div>
 
@@ -442,7 +427,7 @@
       <div id="tab-admin" class="hidden">
         <div class="card">
           <h2>Запити на створення кіберкоманд (ESPORTS)</h2>
-          <p class="sub">Схвалюй або відхиляй створення нових офіційних кіберспортивних команд.</p>
+          <p class="sub">Виріши, чи схвалювати запит гравця на створення офіційної команди.</p>
           <div id="adminTeamReqList" class="sub">Завантаження...</div>
         </div>
 
@@ -482,6 +467,9 @@
     let inQueue = false;
     let activeMatch = null;
     let queueTimer = null;
+    let activeTab = 'play';
+    let allTeamsCache = [];
+    let realtimeChannel = null;
 
     function getLevel(elo) {
       if (elo >= 2000) return 10;
@@ -509,8 +497,8 @@
 
     function updateTeamBtnText() {
       const t = document.getElementById('teamType').value;
-      const btn = document.getElementById('btnCreateTeam');
-      btn.textContent = t === 'esports' ? 'Надіслати запит на ESPORTS команду' : 'Створити паті';
+      document.getElementById('btnCreateTeam').textContent =
+        t === 'esports' ? 'Надіслати запит на ESPORTS команду' : 'Створити паті';
     }
 
     function copyCode(code) {
@@ -544,17 +532,49 @@
     }
 
     function switchTab(name, btn) {
-      ['play', 'teams', 'tournaments', 'leaderboard', 'admin'].forEach(t => {
+      activeTab = name;
+      ['play', 'teams', 'tournaments', 'news', 'leaderboard', 'admin'].forEach(t => {
         const el = document.getElementById('tab-' + t);
         if (el) el.classList.toggle('hidden', t !== name);
       });
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      if (name === 'play') loadMatchHistory();
-      if (name === 'teams') { loadTeams(); loadRequests(); }
-      if (name === 'tournaments') loadTournaments();
-      if (name === 'leaderboard') loadLeaderboard();
-      if (name === 'admin' && isAdmin) loadAdminPanel();
+      refreshActiveTab();
+    }
+
+    function refreshActiveTab() {
+      if (!currentUser) return;
+      if (activeTab === 'play') loadMatchHistory();
+      if (activeTab === 'teams') { loadTeams(); loadRequests(); loadChatMessages(); }
+      if (activeTab === 'tournaments') loadTournaments();
+      if (activeTab === 'news') loadNews();
+      if (activeTab === 'leaderboard') loadLeaderboard();
+      if (activeTab === 'admin' && isAdmin) loadAdminPanel();
+    }
+
+    function setupRealtime() {
+      if (realtimeChannel) sb.removeChannel(realtimeChannel);
+      realtimeChannel = sb.channel('liga-rivals-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'team_messages' }, () => {
+          if (activeTab === 'teams') loadChatMessages();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'news' }, () => {
+          if (activeTab === 'news') loadNews();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'teams' }, () => {
+          if (activeTab === 'teams' || activeTab === 'tournaments') { loadTeams(); loadTournaments(); }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tournaments' }, () => {
+          if (activeTab === 'tournaments') loadTournaments();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'team_creation_requests' }, () => {
+          if (activeTab === 'admin' && isAdmin) loadAdminPanel();
+        })
+        .subscribe();
+
+      setInterval(() => {
+        if (currentUser && !document.hidden) refreshActiveTab();
+      }, 12000);
     }
 
     async function register() {
@@ -562,20 +582,14 @@
       const password = document.getElementById('password').value;
       const nick = document.getElementById('nick').value.trim() || email.split('@')[0];
       const roblox = document.getElementById('roblox').value.trim();
-      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      if (!emailOk || password.length < 6) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
         return showMsg('authMsg', 'Введи коректний email і пароль (6+ символів).', 'error');
       }
-
-      const { data, error } = await sb.auth.signUp({
-        email, password, options: { data: { nick, roblox } }
-      });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nick, roblox } } });
       if (error) return showMsg('authMsg', error.message, 'error');
       if (data.user) {
         const role = email.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'user';
-        await sb.from('profiles').upsert({
-          id: data.user.id, nick, roblox, email, role, elo: START_ELO, wins: 0, losses: 0
-        });
+        await sb.from('profiles').upsert({ id: data.user.id, nick, roblox, email, role, elo: START_ELO, wins: 0, losses: 0 });
       }
       showMsg('authMsg', 'Реєстрація успішна! Стартовий рейтинг: 500 ELO.', 'ok');
       await initSession();
@@ -609,12 +623,9 @@
       if (!prof) {
         const meta = currentUser.user_metadata || {};
         const { data: created } = await sb.from('profiles').upsert({
-          id: currentUser.id,
-          nick: meta.nick || currentUser.email.split('@')[0],
-          roblox: meta.roblox || '',
-          email: currentUser.email,
-          role: shouldBeAdmin ? 'admin' : 'user',
-          elo: START_ELO, wins: 0, losses: 0
+          id: currentUser.id, nick: meta.nick || currentUser.email.split('@')[0],
+          roblox: meta.roblox || '', email: currentUser.email,
+          role: shouldBeAdmin ? 'admin' : 'user', elo: START_ELO, wins: 0, losses: 0
         }).select().single();
         prof = created;
       } else if (shouldBeAdmin && prof.role !== 'admin') {
@@ -628,9 +639,12 @@
       updateProfileUI();
       document.getElementById('navRoleBadge').classList.toggle('hidden', !isAdmin);
       document.getElementById('adminTabBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminNewsCreator').classList.toggle('hidden', !isAdmin);
       document.getElementById('authSection').classList.add('hidden');
       document.getElementById('appSection').classList.remove('hidden');
       document.getElementById('userBar').classList.remove('hidden');
+
+      setupRealtime();
       loadMatchHistory();
     }
 
@@ -640,35 +654,24 @@
       const status = document.getElementById('queueStatus');
       const mode = document.getElementById('queueMode').value;
       const needed = parseInt(mode[0], 10) * 2;
-
       if (!inQueue) {
-        const { error } = await sb.from('queue').upsert({
-          user_id: currentUser.id, mode, elo: currentProfile.elo ?? START_ELO
-        });
+        const { error } = await sb.from('queue').upsert({ user_id: currentUser.id, mode, elo: currentProfile.elo ?? START_ELO });
         if (error) return showMsg('playMsg', error.message, 'error');
-        inQueue = true;
-        btn.textContent = 'Вийти з черги';
-        btn.classList.add('secondary');
-        status.textContent = `Пошук ${mode}...`;
-        status.classList.add('live');
-        showMsg('playMsg', `Ти в черзі ${mode}. Потрібно ${needed} гравців.`, 'ok');
+        inQueue = true; btn.textContent = 'Вийти з черги'; btn.classList.add('secondary');
+        status.textContent = `Пошук ${mode}...`; status.classList.add('live');
         queueTimer = setInterval(() => checkMatch(mode, needed), 2500);
       } else {
         await sb.from('queue').delete().eq('user_id', currentUser.id);
-        inQueue = false;
-        clearInterval(queueTimer);
-        btn.textContent = 'Знайти матч';
-        btn.classList.remove('secondary');
-        status.textContent = 'Не в черзі';
-        status.classList.remove('live');
+        inQueue = false; clearInterval(queueTimer);
+        btn.textContent = 'Знайти матч'; btn.classList.remove('secondary');
+        status.textContent = 'Не в черзі'; status.classList.remove('live');
       }
     }
 
     async function checkMatch(mode, needed) {
       const { data: q } = await sb.from('queue').select('*').eq('mode', mode);
       if (q && q.length >= needed) {
-        clearInterval(queueTimer);
-        inQueue = false;
+        clearInterval(queueTimer); inQueue = false;
         await sb.from('queue').delete().eq('user_id', currentUser.id);
         activeMatch = { id: Math.floor(1000 + Math.random() * 9000), mode, banned: [], picked: null };
         renderMatch(q.length);
@@ -705,51 +708,32 @@
       const newElo = Math.max(100, (currentProfile.elo ?? START_ELO) + delta);
       const wins = (currentProfile.wins || 0) + (won ? 1 : 0);
       const losses = (currentProfile.losses || 0) + (won ? 0 : 1);
-      const mode = activeMatch?.mode || '1v1';
-      const map_name = activeMatch?.picked || 'Arena';
-
       await Promise.all([
         sb.from('profiles').update({ elo: newElo, wins, losses }).eq('id', currentUser.id),
-        sb.from('matches').insert({
-          user_id: currentUser.id, mode, map_name, result: won ? 'WIN' : 'LOSS', elo_change: delta
-        })
+        sb.from('matches').insert({ user_id: currentUser.id, mode: activeMatch?.mode || '1v1', map_name: activeMatch?.picked || 'Arena', result: won ? 'WIN' : 'LOSS', elo_change: delta })
       ]);
-
-      currentProfile.elo = newElo;
-      currentProfile.wins = wins;
-      currentProfile.losses = losses;
+      currentProfile.elo = newElo; currentProfile.wins = wins; currentProfile.losses = losses;
       updateProfileUI();
       document.getElementById('matchCard').classList.add('hidden');
-      document.getElementById('btnQueue').textContent = 'Знайти матч';
-      document.getElementById('btnQueue').classList.remove('secondary');
-      document.getElementById('queueStatus').textContent = 'Не в черзі';
-      document.getElementById('queueStatus').classList.remove('live');
+      document.getElementById('btnQueue').textContent = 'Знайти матч'; document.getElementById('btnQueue').classList.remove('secondary');
+      document.getElementById('queueStatus').textContent = 'Не в черзі'; document.getElementById('queueStatus').classList.remove('live');
       showMsg('playMsg', won ? `Перемога! +25 ELO (${newElo})` : `Поразка. -20 ELO (${newElo})`, won ? 'ok' : 'error');
       loadMatchHistory();
     }
 
     async function loadMatchHistory() {
       const el = document.getElementById('matchHistory');
-      const { data } = await sb.from('matches')
-        .select('*')
-        .eq('user_id', currentUser.id)
-        .order('created_at', { ascending: false })
-        .limit(8);
+      const { data } = await sb.from('matches').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(8);
       if (!data || !data.length) { el.textContent = 'Ще немає зіграних матчів.'; return; }
       el.innerHTML = data.map(m => `
         <div class="list-item">
-          <span>
-            <span class="pill ${m.result === 'WIN' ? 'live' : 'loss'}">${m.result}</span>
-            <b>${m.mode}</b> — ${m.map_name}
-          </span>
-          <b style="color:${m.elo_change >= 0 ? 'var(--green)' : 'var(--red)'};">
-            ${m.elo_change >= 0 ? '+' : ''}${m.elo_change} ELO
-          </b>
+          <span><span class="pill ${m.result === 'WIN' ? 'live' : 'loss'}">${m.result}</span> <b>${m.mode}</b> — ${m.map_name}</span>
+          <b style="color:${m.elo_change >= 0 ? 'var(--green)' : 'var(--red)'};">${m.elo_change >= 0 ? '+' : ''}${m.elo_change} ELO</b>
         </div>
       `).join('');
     }
 
-    // TEAMS, PARTY & ESPORTS REQUESTS
+    // TEAMS, ESPORTS REQUESTS & CHAT
     async function createTeam() {
       const name = document.getElementById('teamName').value.trim();
       const tag = document.getElementById('teamTag').value.trim().toUpperCase();
@@ -758,95 +742,76 @@
       const max_size = parseInt(document.getElementById('teamMaxSize').value, 10) || 5;
       if (!name || !tag) return showMsg('teamMsg', 'Введи назву і тег.', 'error');
 
-      // Кіберспортивна команда — тільки за запитом (якщо ти не адмін)
       if (team_type === 'esports' && !isAdmin) {
-        const { error } = await sb.from('team_creation_requests').insert({
-          user_id: currentUser.id, name, tag, max_size, note, status: 'pending'
-        });
+        const { error } = await sb.from('team_creation_requests').insert({ user_id: currentUser.id, name, tag, max_size, note, status: 'pending' });
         if (error) return showMsg('teamMsg', 'Помилка запиту: ' + error.message, 'error');
-        showMsg('teamMsg', `Запит на створення ESPORTS команди [${tag}] ${name} надіслано адміну!`, 'ok');
-        document.getElementById('teamName').value = '';
-        document.getElementById('teamTag').value = '';
-        document.getElementById('teamNote').value = '';
+        showMsg('teamMsg', `Запит на ESPORTS команду [${tag}] ${name} відправлено адміну!`, 'ok');
         return;
       }
 
-      // Паті (або адмін) створює миттєво
       const invite_code = Math.random().toString(36).substring(2, 8).toUpperCase();
-      const { data: team, error } = await sb.from('teams').insert({
-        name, tag, team_type, max_size, captain_id: currentUser.id, invite_code
-      }).select().single();
+      const { data: team, error } = await sb.from('teams').insert({ name, tag, team_type, max_size, captain_id: currentUser.id, invite_code }).select().single();
       if (error) return showMsg('teamMsg', error.message, 'error');
       await sb.from('team_members').insert({ team_id: team.id, user_id: currentUser.id });
-      showMsg('teamMsg', `Створено! Інвайт-код: ${invite_code}`, 'ok');
+      showMsg('teamMsg', `Створено! Код: ${invite_code}`, 'ok');
       loadTeams();
     }
 
     async function requestJoinTeam() {
       const code = document.getElementById('joinCode').value.trim().toUpperCase();
       if (!code) return showMsg('teamMsg', 'Введи код команди.', 'error');
-      const { data: team, error } = await sb.from('teams').select('*').eq('invite_code', code).single();
-      if (error || !team) return showMsg('teamMsg', 'Команду не знайдено.', 'error');
-      const { error: e2 } = await sb.from('team_requests').upsert(
-        { team_id: team.id, user_id: currentUser.id, status: 'pending' },
-        { onConflict: 'team_id,user_id' }
-      );
-      if (e2) return showMsg('teamMsg', 'Помилка заявки: ' + e2.message, 'error');
+      const { data: team } = await sb.from('teams').select('*').eq('invite_code', code).single();
+      if (!team) return showMsg('teamMsg', 'Команду не знайдено.', 'error');
+      const { error } = await sb.from('team_requests').upsert({ team_id: team.id, user_id: currentUser.id, status: 'pending' }, { onConflict: 'team_id,user_id' });
+      if (error) return showMsg('teamMsg', error.message, 'error');
       showMsg('teamMsg', `Заявку надіслано в [${team.tag}] ${team.name}!`, 'ok');
       loadRequests();
     }
 
     async function loadRequests() {
       const el = document.getElementById('requestsList');
-      const { data: reqs, error } = await sb.from('team_requests').select('*').eq('status', 'pending');
-      if (error) { el.textContent = 'Помилка заявок: ' + error.message; return; }
+      const { data: reqs } = await sb.from('team_requests').select('*').eq('status', 'pending');
       if (!reqs || !reqs.length) { el.textContent = 'Немає активних заявок.'; return; }
-
-      const [{ data: teams }, { data: profiles }] = await Promise.all([
-        sb.from('teams').select('*'),
-        sb.from('profiles').select('id, nick, elo')
-      ]);
-      const teamMap = Object.fromEntries((teams || []).map(t => [t.id, t]));
-      const profMap = Object.fromEntries((profiles || []).map(p => [p.id, p]));
-      const visible = reqs.filter(r => {
-        const t = teamMap[r.team_id];
-        return t && (isAdmin || t.captain_id === currentUser.id);
-      });
+      const [{ data: teams }, { data: profiles }] = await Promise.all([sb.from('teams').select('*'), sb.from('profiles').select('id, nick, elo')]);
+      const tMap = Object.fromEntries((teams || []).map(t => [t.id, t]));
+      const pMap = Object.fromEntries((profiles || []).map(p => [p.id, p]));
+      const visible = reqs.filter(r => tMap[r.team_id] && (isAdmin || tMap[r.team_id].captain_id === currentUser.id));
       if (!visible.length) { el.textContent = 'Немає заявок до твоїх команд.'; return; }
-
-      el.innerHTML = visible.map(r => {
-        const t = teamMap[r.team_id];
-        const p = profMap[r.user_id];
-        return `
-          <div class="list-item">
-            <span><b>${p?.nick || 'Гравець'}</b> (${p?.elo ?? START_ELO} ELO) хоче в <b>[${t.tag}] ${t.name}</b></span>
-            <div class="row">
-              <button class="sm success" onclick="handleRequest('${r.id}', '${r.team_id}', '${r.user_id}', true)">Схвалити</button>
-              <button class="sm danger" onclick="handleRequest('${r.id}', '${r.team_id}', '${r.user_id}', false)">Відхилити</button>
-            </div>
+      el.innerHTML = visible.map(r => `
+        <div class="list-item">
+          <span><b>${pMap[r.user_id]?.nick || 'Гравець'}</b> (${pMap[r.user_id]?.elo ?? START_ELO} ELO) хоче в <b>[${tMap[r.team_id].tag}] ${tMap[r.team_id].name}</b></span>
+          <div class="row">
+            <button class="sm success" onclick="handleRequest('${r.id}','${r.team_id}','${r.user_id}',true)">Схвалити</button>
+            <button class="sm danger" onclick="handleRequest('${r.id}','${r.team_id}','${r.user_id}',false)">Відхилити</button>
           </div>
-        `;
-      }).join('');
+        </div>
+      `).join('');
     }
 
     async function handleRequest(reqId, teamId, userId, approve) {
       if (approve) {
         await sb.from('team_members').insert({ team_id: teamId, user_id: userId });
         await sb.from('team_requests').update({ status: 'approved' }).eq('id', reqId);
-        showMsg('teamMsg', 'Гравця прийнято в команду!', 'ok');
       } else {
         await sb.from('team_requests').delete().eq('id', reqId);
-        showMsg('teamMsg', 'Заявку відхилено.', 'ok');
       }
-      loadRequests();
-      loadTeams();
+      loadRequests(); loadTeams();
     }
 
     async function loadTeams() {
       const el = document.getElementById('myTeamsList');
+      const sel = document.getElementById('chatTeamSelect');
+      const prevSel = sel.value;
       const { data: teams } = await sb.from('teams').select('*').order('created_at', { ascending: false });
-      if (!teams || !teams.length) { el.textContent = 'Команд ще немає.'; return; }
-      el.innerHTML = teams.map(t => `
+      allTeamsCache = teams || [];
+
+      sel.innerHTML = '<option value="">Обери команду або паті...</option>' +
+        allTeamsCache.map(t => `<option value="${t.id}">[${t.tag}] ${t.name} (${t.team_type === 'party' ? 'ПАТІ' : 'ESPORTS'})</option>`).join('');
+      if (prevSel && allTeamsCache.some(t => t.id === prevSel)) sel.value = prevSel;
+      else if (allTeamsCache.length) sel.value = allTeamsCache[0].id;
+
+      if (!allTeamsCache.length) { el.textContent = 'Команд ще немає.'; return; }
+      el.innerHTML = allTeamsCache.map(t => `
         <div class="list-item">
           <div>
             <span class="pill ${t.team_type === 'party' ? 'party' : 'esports'}">${t.team_type === 'party' ? 'ПАТІ' : 'ESPORTS'}</span>
@@ -862,12 +827,38 @@
 
     async function deleteTeam(id) {
       await sb.from('teams').delete().eq('id', id);
-      showMsg('teamMsg', 'Команду видалено.', 'ok');
       loadTeams();
       if (isAdmin) loadAdminPanel();
     }
 
-    // TOURNAMENTS
+    async function loadChatMessages() {
+      const teamId = document.getElementById('chatTeamSelect').value;
+      const box = document.getElementById('chatBox');
+      if (!teamId) { box.innerHTML = '<div class="sub">Обери команду або паті.</div>'; return; }
+      const { data: msgs } = await sb.from('team_messages').select('*').eq('team_id', teamId).order('created_at', { ascending: true }).limit(80);
+      if (!msgs || !msgs.length) { box.innerHTML = '<div class="sub">Повідомлень ще немає. Напиши першим!</div>'; return; }
+      box.innerHTML = msgs.map(m => `
+        <div class="chat-msg ${m.user_id === currentUser.id ? 'mine' : ''}">
+          <div class="chat-meta"><b>${m.nick}</b><span>${new Date(m.created_at).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}</span></div>
+          <div>${m.message.replace(/</g, '&lt;')}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChatMessage() {
+      const teamId = document.getElementById('chatTeamSelect').value;
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!teamId || !text) return;
+      input.value = '';
+      await sb.from('team_messages').insert({
+        team_id: teamId, user_id: currentUser.id, nick: currentProfile?.nick || currentUser.email, message: text
+      });
+      loadChatMessages();
+    }
+
+    // TOURNAMENTS (SOLO + TEAM)
     async function createTournament() {
       const name = document.getElementById('tourName').value.trim();
       const format = document.getElementById('tourFormat').value;
@@ -879,37 +870,36 @@
       loadTournaments();
     }
 
-    async function joinTournament(tournamentId) {
+    async function joinTournament(tournamentId, teamId = null) {
       const { error } = await sb.from('tournament_participants').upsert(
-        { tournament_id: tournamentId, user_id: currentUser.id },
+        { tournament_id: tournamentId, user_id: currentUser.id, team_id: teamId || null },
         { onConflict: 'tournament_id,user_id' }
       );
       if (error) return showMsg('tourMsg', error.message, 'error');
-      showMsg('tourMsg', 'Ти успішно зареєструвався на турнір!', 'ok');
+      showMsg('tourMsg', teamId ? 'Команду зареєстровано на турнір!' : 'Ти зареєстрований на турнір!', 'ok');
       loadTournaments();
     }
 
     async function leaveTournament(tournamentId) {
-      await sb.from('tournament_participants')
-        .delete()
-        .eq('tournament_id', tournamentId)
-        .eq('user_id', currentUser.id);
-      showMsg('tourMsg', 'Ти вийшов із турніру.', 'ok');
+      await sb.from('tournament_participants').delete().eq('tournament_id', tournamentId).eq('user_id', currentUser.id);
       loadTournaments();
     }
 
     async function loadTournaments() {
       const el = document.getElementById('tourList');
-      const [{ data: tours }, { data: parts }] = await Promise.all([
+      const [{ data: tours }, { data: parts }, { data: teams }] = await Promise.all([
         sb.from('tournaments').select('*').order('created_at', { ascending: false }),
-        sb.from('tournament_participants').select('tournament_id, user_id')
+        sb.from('tournament_participants').select('tournament_id, user_id, team_id'),
+        sb.from('teams').select('*')
       ]);
+      const myTeams = (teams || []).filter(t => isAdmin || t.captain_id === currentUser.id);
       if (!tours || !tours.length) { el.textContent = 'Турнірів ще немає.'; return; }
 
       el.innerHTML = tours.map(t => {
         const tParts = (parts || []).filter(p => p.tournament_id === t.id);
         const joined = tParts.some(p => p.user_id === currentUser.id);
         const full = tParts.length >= t.max_teams;
+        const teamOptions = myTeams.map(tm => `<option value="${tm.id}">[${tm.tag}] ${tm.name}</option>`).join('');
         return `
           <div class="list-item">
             <span><b>${t.name}</b> — ${t.format} | Учасників: <b>${tParts.length} / ${t.max_teams}</b></span>
@@ -918,11 +908,15 @@
                 ? `<button class="sm secondary" onclick="leaveTournament('${t.id}')">Вийти</button>`
                 : full
                   ? `<span class="pill">Місць немає</span>`
-                  : `<button class="sm success" onclick="joinTournament('${t.id}')">Вступити</button>`
+                  : `
+                    <button class="sm success" onclick="joinTournament('${t.id}', null)">Соло</button>
+                    ${teamOptions ? `
+                      <select id="tTeam_${t.id}" style="min-width:130px;padding:6px 8px;font-size:0.8rem;">${teamOptions}</select>
+                      <button class="sm" onclick="joinTournament('${t.id}', document.getElementById('tTeam_${t.id}').value)">Вступити командою</button>
+                    ` : ''}
+                  `
               }
-              ${(isAdmin || t.created_by === currentUser.id)
-                ? `<button class="sm danger" onclick="deleteTournament('${t.id}')">Видалити</button>`
-                : ''}
+              ${(isAdmin || t.created_by === currentUser.id) ? `<button class="sm danger" onclick="deleteTournament('${t.id}')">Видалити</button>` : ''}
             </div>
           </div>
         `;
@@ -934,6 +928,43 @@
       loadTournaments();
     }
 
+    // NEWS
+    async function createNews() {
+      const title = document.getElementById('newsTitle').value.trim();
+      const tag = document.getElementById('newsTag').value;
+      const body = document.getElementById('newsBody').value.trim();
+      if (!title || !body) return showMsg('newsMsg', 'Заповни заголовок і текст.', 'error');
+      const { error } = await sb.from('news').insert({ title, tag, body, author_id: currentUser.id });
+      if (error) return showMsg('newsMsg', error.message, 'error');
+      document.getElementById('newsTitle').value = '';
+      document.getElementById('newsBody').value = '';
+      showMsg('newsMsg', 'Новину опубліковано!', 'ok');
+      loadNews();
+    }
+
+    async function loadNews() {
+      const el = document.getElementById('newsList');
+      const { data } = await sb.from('news').select('*').order('created_at', { ascending: false }).limit(30);
+      if (!data || !data.length) { el.textContent = 'Новин ще немає.'; return; }
+      el.innerHTML = data.map(n => `
+        <div class="list-item" style="align-items:flex-start;">
+          <div style="flex:1;min-width:220px;">
+            <div class="row" style="margin-bottom:6px;">
+              <span class="pill live">${n.tag}</span>
+              <b>${n.title.replace(/</g, '&lt;')}</b>
+            </div>
+            <div style="color:var(--muted);font-size:0.9rem;">${n.body.replace(/</g, '&lt;')}</div>
+          </div>
+          ${isAdmin ? `<button class="sm danger" onclick="deleteNews('${n.id}')">Видалити</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function deleteNews(id) {
+      await sb.from('news').delete().eq('id', id);
+      loadNews();
+    }
+
     // LEADERBOARD
     async function loadLeaderboard() {
       const tbody = document.getElementById('lbBody');
@@ -942,7 +973,6 @@
       tbody.innerHTML = data.map((p, i) => {
         const elo = p.elo ?? START_ELO;
         const lvl = getLevel(elo);
-        const wr = getWinrate(p.wins, p.losses);
         return `<tr>
           <td>${i + 1}</td>
           <td><span class="${lvlClass(lvl)}">${lvl}</span></td>
@@ -950,65 +980,52 @@
           <td>${p.roblox || '-'}</td>
           <td>${p.role === 'admin' ? '<span class="admin-badge">ADMIN</span>' : 'USER'}</td>
           <td><b>${elo}</b></td>
-          <td>${p.wins || 0} / ${p.losses || 0} (${wr}%)</td>
+          <td>${p.wins || 0} / ${p.losses || 0} (${getWinrate(p.wins, p.losses)}%)</td>
         </tr>`;
       }).join('');
     }
 
-    // ADMIN PANEL
+    // ADMIN
     async function loadAdminPanel() {
-      // 1. Запити на створення кіберкоманд
       const reqEl = document.getElementById('adminTeamReqList');
       const [{ data: creqs }, { data: users }] = await Promise.all([
         sb.from('team_creation_requests').select('*').eq('status', 'pending').order('created_at', { ascending: false }),
         sb.from('profiles').select('*').order('elo', { ascending: false })
       ]);
-      const profMap = Object.fromEntries((users || []).map(u => [u.id, u]));
-
-      if (!creqs || !creqs.length) {
-        reqEl.textContent = 'Немає нових запитів на створення кіберкоманд.';
-      } else {
-        reqEl.innerHTML = creqs.map(r => `
-          <div class="list-item">
-            <div>
-              <span class="pill esports">ESPORTS</span>
-              <b>[${r.tag}] ${r.name}</b> (до ${r.max_size}) від <b>${profMap[r.user_id]?.nick || 'Гравець'}</b>
-              ${r.note ? `<div style="font-size:0.8rem;color:var(--muted);">Коментар: ${r.note}</div>` : ''}
-            </div>
-            <div class="row">
-              <button class="sm success" onclick="handleTeamCreation('${r.id}', true)">Схвалити</button>
-              <button class="sm danger" onclick="handleTeamCreation('${r.id}', false)">Відхилити</button>
-            </div>
+      const pMap = Object.fromEntries((users || []).map(u => [u.id, u]));
+      reqEl.innerHTML = (!creqs || !creqs.length) ? 'Немає нових запитів на кіберкоманди.' : creqs.map(r => `
+        <div class="list-item">
+          <div>
+            <span class="pill esports">ESPORTS</span> <b>[${r.tag}] ${r.name}</b> (до ${r.max_size}) від <b>${pMap[r.user_id]?.nick || 'Гравець'}</b>
+            ${r.note ? `<div style="font-size:0.8rem;color:var(--muted);">Коментар: ${r.note}</div>` : ''}
           </div>
-        `).join('');
-      }
+          <div class="row">
+            <button class="sm success" onclick="handleTeamCreation('${r.id}',true)">Схвалити</button>
+            <button class="sm danger" onclick="handleTeamCreation('${r.id}',false)">Відхилити</button>
+          </div>
+        </div>
+      `).join('');
 
-      // 2. Користувачі
       const tbody = document.getElementById('adminUsersBody');
       tbody.innerHTML = (users || []).map(u => `
         <tr>
-          <td><b>${u.nick}</b></td>
-          <td>${u.email || '-'}</td>
+          <td><b>${u.nick}</b></td><td>${u.email || '-'}</td>
           <td>${u.role === 'admin' ? '<span class="admin-badge">ADMIN</span>' : 'user'}</td>
           <td>${u.elo ?? START_ELO}</td>
           <td class="row">
-            <button class="sm secondary" onclick="adminAddElo('${u.id}', ${(u.elo ?? START_ELO) + 50})">+50</button>
-            <button class="sm secondary" onclick="adminAddElo('${u.id}', ${Math.max(100, (u.elo ?? START_ELO) - 50)})">-50</button>
-            <button class="sm ${u.role === 'admin' ? 'danger' : 'success'}" onclick="adminToggleRole('${u.id}', '${u.role === 'admin' ? 'user' : 'admin'}')">
+            <button class="sm secondary" onclick="adminAddElo('${u.id}',${(u.elo ?? START_ELO) + 50})">+50</button>
+            <button class="sm secondary" onclick="adminAddElo('${u.id}',${Math.max(100, (u.elo ?? START_ELO) - 50)})">-50</button>
+            <button class="sm ${u.role === 'admin' ? 'danger' : 'success'}" onclick="adminToggleRole('${u.id}','${u.role === 'admin' ? 'user' : 'admin'}')">
               ${u.role === 'admin' ? 'Забрати адмінку' : 'Дати адмінку'}
             </button>
           </td>
         </tr>
       `).join('');
 
-      // 3. Команди
       const tEl = document.getElementById('adminTeamsList');
       const { data: teams } = await sb.from('teams').select('*');
       tEl.innerHTML = (teams || []).map(t => `
-        <div class="list-item">
-          <span><b>[${t.tag}] ${t.name}</b> (${t.team_type})</span>
-          <button class="sm danger" onclick="deleteTeam('${t.id}')">Видалити</button>
-        </div>
+        <div class="list-item"><span><b>[${t.tag}] ${t.name}</b> (${t.team_type})</span><button class="sm danger" onclick="deleteTeam('${t.id}')">Видалити</button></div>
       `).join('') || 'Команд немає';
     }
 
@@ -1020,11 +1037,9 @@
           const { data: team } = await sb.from('teams').insert({
             name: r.name, tag: r.tag, team_type: 'esports', max_size: r.max_size, captain_id: r.user_id, invite_code
           }).select().single();
-          if (team) {
-            await sb.from('team_members').insert({ team_id: team.id, user_id: r.user_id });
-          }
+          if (team) await sb.from('team_members').insert({ team_id: team.id, user_id: r.user_id });
           await sb.from('team_creation_requests').update({ status: 'approved' }).eq('id', reqId);
-          showMsg('adminMsg', `Кіберкоманду [${r.tag}] ${r.name} створено!`, 'ok');
+          showMsg('adminMsg', `Кіберкоманду [${r.tag}] ${r.name} схвалено й створено!`, 'ok');
         }
       } else {
         await sb.from('team_creation_requests').delete().eq('id', reqId);
