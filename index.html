@@ -552,7 +552,7 @@
       showMsg('playMsg', won ? `Перемога! +25 ELO (${newElo})` : `Поразка. -20 ELO (${newElo})`, won ? 'ok' : 'error');
     }
 
-    // TEAMS & REQUESTS (FIXED)
+    // TEAMS & REQUESTS
     async function createTeam() {
       const name = document.getElementById('teamName').value.trim();
       const tag = document.getElementById('teamTag').value.trim().toUpperCase();
@@ -682,19 +682,56 @@
       loadTournaments();
     }
 
+    async function joinTournament(tournamentId) {
+      const { error } = await sb.from('tournament_participants').upsert(
+        { tournament_id: tournamentId, user_id: currentUser.id },
+        { onConflict: 'tournament_id,user_id' }
+      );
+      if (error) return showMsg('tourMsg', error.message, 'error');
+      showMsg('tourMsg', 'Ти успішно зареєструвався на турнір!', 'ok');
+      loadTournaments();
+    }
+
+    async function leaveTournament(tournamentId) {
+      await sb.from('tournament_participants')
+        .delete()
+        .eq('tournament_id', tournamentId)
+        .eq('user_id', currentUser.id);
+      showMsg('tourMsg', 'Ти вийшов із турніру.', 'ok');
+      loadTournaments();
+    }
+
     async function loadTournaments() {
       const el = document.getElementById('tourList');
-      const { data } = await sb.from('tournaments').select('*').order('created_at', { ascending: false });
-      if (!data || !data.length) { el.textContent = 'Турнірів ще немає.'; return; }
-      el.innerHTML = data.map(t => `
-        <div class="list-item">
-          <span><b>${t.name}</b> — ${t.format}, до ${t.max_teams} команд</span>
-          <div class="row">
-            <span class="pill live">Відкритий</span>
-            ${(isAdmin || t.created_by === currentUser.id) ? `<button class="sm danger" onclick="deleteTournament('${t.id}')">Видалити</button>` : ''}
+      const [{ data: tours }, { data: parts }] = await Promise.all([
+        sb.from('tournaments').select('*').order('created_at', { ascending: false }),
+        sb.from('tournament_participants').select('tournament_id, user_id')
+      ]);
+
+      if (!tours || !tours.length) { el.textContent = 'Турнірів ще немає.'; return; }
+
+      el.innerHTML = tours.map(t => {
+        const tParts = (parts || []).filter(p => p.tournament_id === t.id);
+        const joined = tParts.some(p => p.user_id === currentUser.id);
+        const full = tParts.length >= t.max_teams;
+
+        return `
+          <div class="list-item">
+            <span><b>${t.name}</b> — ${t.format} | Учасників: <b>${tParts.length} / ${t.max_teams}</b></span>
+            <div class="row">
+              ${joined
+                ? `<button class="sm secondary" onclick="leaveTournament('${t.id}')">Вийти</button>`
+                : full
+                  ? `<span class="pill">Місць немає</span>`
+                  : `<button class="sm success" onclick="joinTournament('${t.id}')">Вступити</button>`
+              }
+              ${(isAdmin || t.created_by === currentUser.id)
+                ? `<button class="sm danger" onclick="deleteTournament('${t.id}')">Видалити</button>`
+                : ''}
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function deleteTournament(id) {
