@@ -552,7 +552,7 @@
       showMsg('playMsg', won ? `Перемога! +25 ELO (${newElo})` : `Поразка. -20 ELO (${newElo})`, won ? 'ok' : 'error');
     }
 
-    // TEAMS & REQUESTS
+    // TEAMS & REQUESTS (FIXED)
     async function createTeam() {
       const name = document.getElementById('teamName').value.trim();
       const tag = document.getElementById('teamTag').value.trim().toUpperCase();
@@ -572,32 +572,67 @@
     async function requestJoinTeam() {
       const code = document.getElementById('joinCode').value.trim().toUpperCase();
       if (!code) return showMsg('teamMsg', 'Введи код команди.', 'error');
+
       const { data: team, error } = await sb.from('teams').select('*').eq('invite_code', code).single();
       if (error || !team) return showMsg('teamMsg', 'Команду не знайдено.', 'error');
-      const { error: e2 } = await sb.from('team_requests').insert({
-        team_id: team.id, user_id: currentUser.id, status: 'pending'
-      });
-      if (e2) return showMsg('teamMsg', 'Заявку вже надіслано або помилка: ' + e2.message, 'error');
+
+      const { error: e2 } = await sb.from('team_requests').upsert(
+        { team_id: team.id, user_id: currentUser.id, status: 'pending' },
+        { onConflict: 'team_id,user_id' }
+      );
+
+      if (e2) return showMsg('teamMsg', 'Помилка заявки: ' + e2.message, 'error');
       showMsg('teamMsg', `Заявку надіслано в [${team.tag}] ${team.name}! Чекай схвалення капітана.`, 'ok');
+      loadRequests();
     }
 
     async function loadRequests() {
       const el = document.getElementById('requestsList');
-      const { data: reqs } = await sb.from('team_requests')
-        .select('id, team_id, user_id, status, teams(name, tag, captain_id), profiles(nick, elo)')
+      const { data: reqs, error } = await sb
+        .from('team_requests')
+        .select('*')
         .eq('status', 'pending');
-      if (!reqs || !reqs.length) { el.textContent = 'Немає активних заявок.'; return; }
-      const visible = reqs.filter(r => isAdmin || (r.teams && r.teams.captain_id === currentUser.id));
-      if (!visible.length) { el.textContent = 'Немає заявок до твоїх команд.'; return; }
-      el.innerHTML = visible.map(r => `
-        <div class="list-item">
-          <span><b>${r.profiles?.nick || 'Гравець'}</b> (${r.profiles?.elo || 1000} ELO) хоче в <b>[${r.teams.tag}] ${r.teams.name}</b></span>
-          <div class="row">
-            <button class="sm success" onclick="handleRequest('${r.id}', '${r.team_id}', '${r.user_id}', true)">Схвалити</button>
-            <button class="sm danger" onclick="handleRequest('${r.id}', '${r.team_id}', '${r.user_id}', false)">Відхилити</button>
+
+      if (error) {
+        el.textContent = 'Помилка завантаження заявок: ' + error.message;
+        return;
+      }
+      if (!reqs || !reqs.length) {
+        el.textContent = 'Немає активних заявок.';
+        return;
+      }
+
+      const [{ data: teams }, { data: profiles }] = await Promise.all([
+        sb.from('teams').select('*'),
+        sb.from('profiles').select('id, nick, elo')
+      ]);
+
+      const teamMap = Object.fromEntries((teams || []).map(t => [t.id, t]));
+      const profMap = Object.fromEntries((profiles || []).map(p => [p.id, p]));
+
+      const visible = reqs.filter(r => {
+        const t = teamMap[r.team_id];
+        return t && (isAdmin || t.captain_id === currentUser.id);
+      });
+
+      if (!visible.length) {
+        el.textContent = 'Немає заявок до твоїх команд.';
+        return;
+      }
+
+      el.innerHTML = visible.map(r => {
+        const t = teamMap[r.team_id];
+        const p = profMap[r.user_id];
+        return `
+          <div class="list-item">
+            <span><b>${p?.nick || 'Гравець'}</b> (${p?.elo || 1000} ELO) хоче в <b>[${t.tag}] ${t.name}</b></span>
+            <div class="row">
+              <button class="sm success" onclick="handleRequest('${r.id}', '${r.team_id}', '${r.user_id}', true)">Схвалити</button>
+              <button class="sm danger" onclick="handleRequest('${r.id}', '${r.team_id}', '${r.user_id}', false)">Відхилити</button>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function handleRequest(reqId, teamId, userId, approve) {
