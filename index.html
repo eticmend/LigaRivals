@@ -35,7 +35,6 @@
     }
     .container { max-width: 1100px; margin: 0 auto; }
 
-    /* HEADER */
     header {
       display: flex;
       justify-content: space-between;
@@ -91,10 +90,8 @@
       border-radius: 6px;
       font-size: 0.72rem;
       font-weight: 800;
-      letter-spacing: 0.4px;
     }
 
-    /* CARDS & LAYOUT */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -124,7 +121,6 @@
     .stat-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
     .stat-val { font-size: 1.35rem; font-weight: 900; margin-top: 4px; }
 
-    /* INPUTS & BUTTONS */
     input, select {
       background: #0b0d12;
       border: 1px solid var(--border);
@@ -135,7 +131,6 @@
       flex: 1;
       min-width: 140px;
       outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
     }
     input:focus, select:focus {
       border-color: var(--accent);
@@ -150,18 +145,15 @@
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
-      transition: transform 0.08s, background 0.15s;
       white-space: nowrap;
     }
     button:hover { background: var(--accent-hover); }
-    button:active { transform: scale(0.98); }
     button.secondary { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
     button.secondary:hover { background: #232834; }
     button.danger { background: var(--red); }
     button.success { background: var(--green); color: #052e16; }
     button.sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 8px; }
 
-    /* TABS */
     .tabs {
       display: flex;
       gap: 8px;
@@ -184,7 +176,6 @@
       box-shadow: 0 4px 14px rgba(255, 85, 0, 0.35);
     }
 
-    /* MAPS */
     .map-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
@@ -199,20 +190,17 @@
       text-align: center;
       font-weight: 800;
       cursor: pointer;
-      transition: border-color 0.15s, transform 0.1s;
     }
-    .map-card:hover:not(.banned) { border-color: var(--accent); transform: translateY(-2px); }
+    .map-card:hover:not(.banned) { border-color: var(--accent); }
     .map-card.banned { opacity: 0.3; text-decoration: line-through; cursor: not-allowed; border-color: var(--red); }
     .map-card.picked { border-color: var(--green); background: rgba(34, 197, 94, 0.14); color: #86efac; }
 
-    /* TABLES */
-    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 540px; }
     th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; }
+    th { color: var(--muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
     tr:last-child td { border-bottom: none; }
 
-    /* MISC */
     .msg {
       margin-top: 12px;
       font-size: 0.88rem;
@@ -232,6 +220,7 @@
       background: #1f2430;
     }
     .pill.live { background: rgba(34,197,94,0.16); color: #86efac; }
+    .pill.loss { background: rgba(239,68,68,0.16); color: #fca5a5; }
     .pill.esports { background: rgba(255,85,0,0.16); color: #fdba74; }
     .pill.party { background: rgba(59,130,246,0.16); color: #93c5fd; }
     .list-item {
@@ -258,7 +247,6 @@
     .lvl-mid { background: #3b82f6; color: #fff; }
     .lvl-high { background: var(--accent); color: #fff; }
 
-    /* MOBILE */
     @media (max-width: 640px) {
       body { padding: 12px 10px 54px; }
       header { position: static; padding: 12px 14px; }
@@ -318,12 +306,12 @@
             <div class="stat-val" id="statLvl">1</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">Перемоги / Поразки</div>
+            <div class="stat-label">W / L</div>
             <div class="stat-val" id="statWL">0 / 0</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">Старт сезону</div>
-            <div class="stat-val" style="color:var(--accent);">500 ELO</div>
+            <div class="stat-label">Winrate</div>
+            <div class="stat-val" id="statWr" style="color:var(--accent);">0%</div>
           </div>
         </div>
 
@@ -356,21 +344,27 @@
             <button class="danger" onclick="finishMatch(false)">Поразка (-20 ELO)</button>
           </div>
         </div>
+
+        <div class="card">
+          <h2>Історія останніх матчів</h2>
+          <div id="matchHistory" class="sub">Ще немає зіграних матчів.</div>
+        </div>
       </div>
 
       <!-- TAB: TEAMS -->
       <div id="tab-teams" class="hidden">
         <div class="grid-2">
           <div class="card">
-            <h2>Створити команду / Паті</h2>
-            <p class="sub">Кіберспортивна команда (вступ тільки після схвалення капітана) або звичайне паті.</p>
+            <h2>Створити паті / Запит на ESPORTS</h2>
+            <p class="sub"><b>Звичайне паті</b> створюється одразу. <b>Кіберспортивна команда</b> — через запит, який схвалює адмін.</p>
             <div class="col">
               <input id="teamName" placeholder="Назва команди або паті" />
               <input id="teamTag" placeholder="Тег (напр. NAVI)" maxlength="6" />
+              <input id="teamNote" placeholder="Коментар для адміна (Discord / опис)" />
               <div class="row">
-                <select id="teamType">
-                  <option value="esports">Кіберспортивна команда</option>
-                  <option value="party">Звичайне паті</option>
+                <select id="teamType" onchange="updateTeamBtnText()">
+                  <option value="party">Звичайне паті (миттєво)</option>
+                  <option value="esports">Кіберкоманда (за запитом)</option>
                 </select>
                 <select id="teamMaxSize" style="max-width:130px;">
                   <option value="2">2 гравці</option>
@@ -379,7 +373,7 @@
                   <option value="5" selected>5 гравців</option>
                 </select>
               </div>
-              <button onclick="createTeam()">Створити</button>
+              <button id="btnCreateTeam" onclick="createTeam()">Створити паті</button>
             </div>
           </div>
 
@@ -394,7 +388,7 @@
         </div>
 
         <div class="card">
-          <h2>Вхідні заявки (для капітана / адміна)</h2>
+          <h2>Вхідні заявки в команди (капітан / адмін)</h2>
           <div id="requestsList" class="sub">Немає активних заявок.</div>
         </div>
 
@@ -436,7 +430,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>#</th><th>Рівень</th><th>Нік</th><th>Roblox</th><th>Роль</th><th>ELO</th><th>W / L</th></tr>
+                <tr><th>#</th><th>Рівень</th><th>Нік</th><th>Roblox</th><th>Роль</th><th>ELO</th><th>W / L (WR%)</th></tr>
               </thead>
               <tbody id="lbBody"></tbody>
             </table>
@@ -447,10 +441,14 @@
       <!-- TAB: ADMIN -->
       <div id="tab-admin" class="hidden">
         <div class="card">
-          <h2>Адмін-панель</h2>
-          <p class="sub">Керування ELO, правами доступу, командами та турнірами.</p>
+          <h2>Запити на створення кіберкоманд (ESPORTS)</h2>
+          <p class="sub">Схвалюй або відхиляй створення нових офіційних кіберспортивних команд.</p>
+          <div id="adminTeamReqList" class="sub">Завантаження...</div>
+        </div>
+
+        <div class="card">
+          <h2>Адмін-панель — Користувачі</h2>
           <div id="adminMsg" class="msg"></div>
-          <h3>Усі користувачі</h3>
           <div class="table-wrap">
             <table>
               <thead>
@@ -460,6 +458,7 @@
             </table>
           </div>
         </div>
+
         <div class="card">
           <h3>Керування командами</h3>
           <div id="adminTeamsList" class="sub">Завантаження...</div>
@@ -503,6 +502,22 @@
       return 'lvl';
     }
 
+    function getWinrate(w, l) {
+      const total = (w || 0) + (l || 0);
+      return total ? Math.round(((w || 0) / total) * 100) : 0;
+    }
+
+    function updateTeamBtnText() {
+      const t = document.getElementById('teamType').value;
+      const btn = document.getElementById('btnCreateTeam');
+      btn.textContent = t === 'esports' ? 'Надіслати запит на ESPORTS команду' : 'Створити паті';
+    }
+
+    function copyCode(code) {
+      navigator.clipboard?.writeText(code);
+      showMsg('teamMsg', `Код ${code} скопійовано!`, 'ok');
+    }
+
     function updateProfileUI() {
       const elo = currentProfile?.elo ?? START_ELO;
       const lvl = getLevel(elo);
@@ -518,6 +533,7 @@
       document.getElementById('statElo').textContent = elo;
       document.getElementById('statLvl').textContent = lvl;
       document.getElementById('statWL').textContent = `${wins} / ${losses}`;
+      document.getElementById('statWr').textContent = `${getWinrate(wins, losses)}%`;
     }
 
     function showMsg(id, text, type = 'ok') {
@@ -534,6 +550,7 @@
       });
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
+      if (name === 'play') loadMatchHistory();
       if (name === 'teams') { loadTeams(); loadRequests(); }
       if (name === 'tournaments') loadTournaments();
       if (name === 'leaderboard') loadLeaderboard();
@@ -614,6 +631,7 @@
       document.getElementById('authSection').classList.add('hidden');
       document.getElementById('appSection').classList.remove('hidden');
       document.getElementById('userBar').classList.remove('hidden');
+      loadMatchHistory();
     }
 
     // QUEUE & MATCH
@@ -687,7 +705,16 @@
       const newElo = Math.max(100, (currentProfile.elo ?? START_ELO) + delta);
       const wins = (currentProfile.wins || 0) + (won ? 1 : 0);
       const losses = (currentProfile.losses || 0) + (won ? 0 : 1);
-      await sb.from('profiles').update({ elo: newElo, wins, losses }).eq('id', currentUser.id);
+      const mode = activeMatch?.mode || '1v1';
+      const map_name = activeMatch?.picked || 'Arena';
+
+      await Promise.all([
+        sb.from('profiles').update({ elo: newElo, wins, losses }).eq('id', currentUser.id),
+        sb.from('matches').insert({
+          user_id: currentUser.id, mode, map_name, result: won ? 'WIN' : 'LOSS', elo_change: delta
+        })
+      ]);
+
       currentProfile.elo = newElo;
       currentProfile.wins = wins;
       currentProfile.losses = losses;
@@ -698,15 +725,53 @@
       document.getElementById('queueStatus').textContent = 'Не в черзі';
       document.getElementById('queueStatus').classList.remove('live');
       showMsg('playMsg', won ? `Перемога! +25 ELO (${newElo})` : `Поразка. -20 ELO (${newElo})`, won ? 'ok' : 'error');
+      loadMatchHistory();
     }
 
-    // TEAMS & REQUESTS
+    async function loadMatchHistory() {
+      const el = document.getElementById('matchHistory');
+      const { data } = await sb.from('matches')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(8);
+      if (!data || !data.length) { el.textContent = 'Ще немає зіграних матчів.'; return; }
+      el.innerHTML = data.map(m => `
+        <div class="list-item">
+          <span>
+            <span class="pill ${m.result === 'WIN' ? 'live' : 'loss'}">${m.result}</span>
+            <b>${m.mode}</b> — ${m.map_name}
+          </span>
+          <b style="color:${m.elo_change >= 0 ? 'var(--green)' : 'var(--red)'};">
+            ${m.elo_change >= 0 ? '+' : ''}${m.elo_change} ELO
+          </b>
+        </div>
+      `).join('');
+    }
+
+    // TEAMS, PARTY & ESPORTS REQUESTS
     async function createTeam() {
       const name = document.getElementById('teamName').value.trim();
       const tag = document.getElementById('teamTag').value.trim().toUpperCase();
+      const note = document.getElementById('teamNote').value.trim();
       const team_type = document.getElementById('teamType').value;
       const max_size = parseInt(document.getElementById('teamMaxSize').value, 10) || 5;
       if (!name || !tag) return showMsg('teamMsg', 'Введи назву і тег.', 'error');
+
+      // Кіберспортивна команда — тільки за запитом (якщо ти не адмін)
+      if (team_type === 'esports' && !isAdmin) {
+        const { error } = await sb.from('team_creation_requests').insert({
+          user_id: currentUser.id, name, tag, max_size, note, status: 'pending'
+        });
+        if (error) return showMsg('teamMsg', 'Помилка запиту: ' + error.message, 'error');
+        showMsg('teamMsg', `Запит на створення ESPORTS команди [${tag}] ${name} надіслано адміну!`, 'ok');
+        document.getElementById('teamName').value = '';
+        document.getElementById('teamTag').value = '';
+        document.getElementById('teamNote').value = '';
+        return;
+      }
+
+      // Паті (або адмін) створює миттєво
       const invite_code = Math.random().toString(36).substring(2, 8).toUpperCase();
       const { data: team, error } = await sb.from('teams').insert({
         name, tag, team_type, max_size, captain_id: currentUser.id, invite_code
@@ -785,9 +850,12 @@
         <div class="list-item">
           <div>
             <span class="pill ${t.team_type === 'party' ? 'party' : 'esports'}">${t.team_type === 'party' ? 'ПАТІ' : 'ESPORTS'}</span>
-            <b>[${t.tag}] ${t.name}</b> (до ${t.max_size} гравців) — код: <code>${t.invite_code}</code>
+            <b>[${t.tag}] ${t.name}</b> (до ${t.max_size}) — код: <code>${t.invite_code}</code>
           </div>
-          ${(isAdmin || t.captain_id === currentUser.id) ? `<button class="sm danger" onclick="deleteTeam('${t.id}')">Видалити</button>` : ''}
+          <div class="row">
+            <button class="sm secondary" onclick="copyCode('${t.invite_code}')">Копіювати код</button>
+            ${(isAdmin || t.captain_id === currentUser.id) ? `<button class="sm danger" onclick="deleteTeam('${t.id}')">Видалити</button>` : ''}
+          </div>
         </div>
       `).join('');
     }
@@ -874,6 +942,7 @@
       tbody.innerHTML = data.map((p, i) => {
         const elo = p.elo ?? START_ELO;
         const lvl = getLevel(elo);
+        const wr = getWinrate(p.wins, p.losses);
         return `<tr>
           <td>${i + 1}</td>
           <td><span class="${lvlClass(lvl)}">${lvl}</span></td>
@@ -881,15 +950,41 @@
           <td>${p.roblox || '-'}</td>
           <td>${p.role === 'admin' ? '<span class="admin-badge">ADMIN</span>' : 'USER'}</td>
           <td><b>${elo}</b></td>
-          <td>${p.wins || 0} / ${p.losses || 0}</td>
+          <td>${p.wins || 0} / ${p.losses || 0} (${wr}%)</td>
         </tr>`;
       }).join('');
     }
 
     // ADMIN PANEL
     async function loadAdminPanel() {
+      // 1. Запити на створення кіберкоманд
+      const reqEl = document.getElementById('adminTeamReqList');
+      const [{ data: creqs }, { data: users }] = await Promise.all([
+        sb.from('team_creation_requests').select('*').eq('status', 'pending').order('created_at', { ascending: false }),
+        sb.from('profiles').select('*').order('elo', { ascending: false })
+      ]);
+      const profMap = Object.fromEntries((users || []).map(u => [u.id, u]));
+
+      if (!creqs || !creqs.length) {
+        reqEl.textContent = 'Немає нових запитів на створення кіберкоманд.';
+      } else {
+        reqEl.innerHTML = creqs.map(r => `
+          <div class="list-item">
+            <div>
+              <span class="pill esports">ESPORTS</span>
+              <b>[${r.tag}] ${r.name}</b> (до ${r.max_size}) від <b>${profMap[r.user_id]?.nick || 'Гравець'}</b>
+              ${r.note ? `<div style="font-size:0.8rem;color:var(--muted);">Коментар: ${r.note}</div>` : ''}
+            </div>
+            <div class="row">
+              <button class="sm success" onclick="handleTeamCreation('${r.id}', true)">Схвалити</button>
+              <button class="sm danger" onclick="handleTeamCreation('${r.id}', false)">Відхилити</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 2. Користувачі
       const tbody = document.getElementById('adminUsersBody');
-      const { data: users } = await sb.from('profiles').select('*').order('elo', { ascending: false });
       tbody.innerHTML = (users || []).map(u => `
         <tr>
           <td><b>${u.nick}</b></td>
@@ -906,6 +1001,7 @@
         </tr>
       `).join('');
 
+      // 3. Команди
       const tEl = document.getElementById('adminTeamsList');
       const { data: teams } = await sb.from('teams').select('*');
       tEl.innerHTML = (teams || []).map(t => `
@@ -914,6 +1010,27 @@
           <button class="sm danger" onclick="deleteTeam('${t.id}')">Видалити</button>
         </div>
       `).join('') || 'Команд немає';
+    }
+
+    async function handleTeamCreation(reqId, approve) {
+      if (approve) {
+        const { data: r } = await sb.from('team_creation_requests').select('*').eq('id', reqId).single();
+        if (r) {
+          const invite_code = Math.random().toString(36).substring(2, 8).toUpperCase();
+          const { data: team } = await sb.from('teams').insert({
+            name: r.name, tag: r.tag, team_type: 'esports', max_size: r.max_size, captain_id: r.user_id, invite_code
+          }).select().single();
+          if (team) {
+            await sb.from('team_members').insert({ team_id: team.id, user_id: r.user_id });
+          }
+          await sb.from('team_creation_requests').update({ status: 'approved' }).eq('id', reqId);
+          showMsg('adminMsg', `Кіберкоманду [${r.tag}] ${r.name} створено!`, 'ok');
+        }
+      } else {
+        await sb.from('team_creation_requests').delete().eq('id', reqId);
+        showMsg('adminMsg', 'Запит відхилено.', 'ok');
+      }
+      loadAdminPanel();
     }
 
     async function adminAddElo(id, newElo) {
