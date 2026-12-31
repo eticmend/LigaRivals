@@ -110,8 +110,8 @@
       <div id="tab-teams" class="hidden">
         <div class="grid-2">
           <div class="card">
-            <h2>Створити команду / Паті</h2>
-            <p class="sub">Можеш створити напряму або подати заявку на схвалення адміном.</p>
+            <h2>Заявка на створення команди / Паті</h2>
+            <p class="sub">Створення команд доступне лише після схвалення адміном.</p>
             <div class="col">
               <input id="teamName" placeholder="Назва команди або паті" />
               <input id="teamTag" placeholder="Тег (напр. NAVI)" maxlength="6" />
@@ -127,10 +127,7 @@
                   <option value="5" selected>5 гравців</option>
                 </select>
               </div>
-              <div class="row">
-                <button onclick="createTeam()">Створити</button>
-                <button class="secondary" type="button" onclick="submitTeamCreationRequest()">Заявка через адміна</button>
-              </div>
+              <button type="button" onclick="submitTeamCreationRequest()">Подати заявку на створення (через адміна)</button>
             </div>
           </div>
 
@@ -164,7 +161,8 @@
       <!-- TAB: TOURNAMENTS -->
       <div id="tab-tournaments" class="hidden">
         <div class="card">
-          <h2>Створити турнір</h2>
+          <h2>Заявка на створення турніру</h2>
+          <p class="sub">Нові турніри з'являються після схвалення заявки адміном.</p>
           <div class="row">
             <input id="tourName" placeholder="Назва турніру (напр. Liga Rivals Cup #1)" />
             <select id="tourFormat" style="max-width:130px;">
@@ -175,8 +173,7 @@
               <option value="5v5">5v5</option>
             </select>
             <input id="tourMax" type="number" value="8" min="2" max="64" style="max-width:110px;" />
-            <button onclick="createTournament()">Створити</button>
-            <button class="secondary" type="button" onclick="submitTournamentCreationRequest()">Заявка через адміна</button>
+            <button type="button" onclick="submitTournamentCreationRequest()">Подати заявку на створення (через адміна)</button>
           </div>
           <div id="tourMsg" class="msg"></div>
         </div>
@@ -344,7 +341,7 @@
     </section>
   </div>
 
-  <!-- Scripts (порядок важливий) -->
+  <!-- Scripts -->
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
   <script src="js/extras.js"></script>
