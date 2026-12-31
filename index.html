@@ -48,6 +48,8 @@
         <button class="tab-btn" onclick="switchTab('teams', this)">Команди і Паті</button>
         <button class="tab-btn" onclick="switchTab('tournaments', this)">Турніри</button>
         <button class="tab-btn" onclick="switchTab('leaderboard', this)">Рейтинг</button>
+        <button class="tab-btn" onclick="switchTab('profile', this)">Профіль</button>
+        <button class="tab-btn" onclick="switchTab('settings', this)">Налаштування</button>
         <button id="adminTabBtn" class="tab-btn hidden" onclick="switchTab('admin', this)" style="border-color:var(--gold);color:var(--gold);">Адмін-панель</button>
       </div>
 
@@ -197,6 +199,69 @@
         </div>
       </div>
 
+      <!-- TAB: PROFILE -->
+      <div id="tab-profile" class="hidden">
+        <div class="card">
+          <h2>Мій профіль</h2>
+          <p class="sub">Онови нікнейм або Roblox handle — зміни одразу збережуться в рейтингу.</p>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Winrate</div>
+              <div class="stat-val" id="profWr">0%</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Матчів зіграно</div>
+              <div class="stat-val" id="profMatches">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">До наступного рівня</div>
+              <div class="stat-val" id="profNextLvl" style="color:var(--accent);">—</div>
+            </div>
+          </div>
+          <div class="row">
+            <input id="profNickInput" type="text" placeholder="Твій нікнейм" />
+            <input id="profRobloxInput" type="text" placeholder="Roblox @handle" />
+            <button onclick="saveProfile()">Зберегти профіль</button>
+          </div>
+          <div id="profMsg" class="msg"></div>
+        </div>
+
+        <div class="card">
+          <h2>Мої нагороди та призи</h2>
+          <p class="sub">Досягнення, трофеї сезону New Year 2027 та видані призи.</p>
+          <div id="profPrizesList" class="grid-2"></div>
+
+          <div id="adminPrizeFormWrap" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+            <h3>Видати нагороду (Адмін)</h3>
+            <div class="row">
+              <input id="prizeTitleInput" type="text" placeholder="Назва (напр. Топ-1 Сезону)" />
+              <input id="prizeDescInput" type="text" placeholder="Опис або приз (напр. 2000 Robux + VIP)" />
+              <button class="success" onclick="addPrize()">Додати</button>
+            </div>
+            <div id="prizeMsg" class="msg"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SETTINGS -->
+      <div id="tab-settings" class="hidden">
+        <div class="card">
+          <h2>Налаштування інтерфейсу</h2>
+          <p class="sub">Параметри зберігаються у твоєму браузері.</p>
+          <div class="col" style="gap:12px;">
+            <label class="row" style="justify-content:space-between;cursor:pointer;padding:12px 14px;background:var(--card-2);border:1px solid var(--border);border-radius:10px;">
+              <span><b>Новорічна тема 2027</b> (снігопад на фоні)</span>
+              <input id="setSnow" type="checkbox" style="flex:none;width:20px;height:20px;min-width:20px;" onchange="toggleSetting('snow', this.checked)" />
+            </label>
+            <label class="row" style="justify-content:space-between;cursor:pointer;padding:12px 14px;background:var(--card-2);border:1px solid var(--border);border-radius:10px;">
+              <span><b>Автооновлення даних</b> (кожні 10 сек)</span>
+              <input id="setAutoRefresh" type="checkbox" style="flex:none;width:20px;height:20px;min-width:20px;" onchange="toggleSetting('autoRefresh', this.checked)" />
+            </label>
+          </div>
+          <div id="settingsMsg" class="msg"></div>
+        </div>
+      </div>
+
       <!-- TAB: ADMIN -->
       <div id="tab-admin" class="hidden">
         <div class="card">
@@ -227,8 +292,9 @@
     </section>
   </div>
 
-  <!-- Scripts -->
+  <!-- Scripts (порядок важливий) -->
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/extras.js"></script>
 </body>
 </html>
