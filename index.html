@@ -111,7 +111,7 @@
         <div class="grid-2">
           <div class="card">
             <h2>Створити команду / Паті</h2>
-            <p class="sub">Кіберспортивна команда (вступ тільки після схвалення капітана) або звичайне паті.</p>
+            <p class="sub">Можеш створити напряму або подати заявку на схвалення адміном.</p>
             <div class="col">
               <input id="teamName" placeholder="Назва команди або паті" />
               <input id="teamTag" placeholder="Тег (напр. NAVI)" maxlength="6" />
@@ -127,7 +127,10 @@
                   <option value="5" selected>5 гравців</option>
                 </select>
               </div>
-              <button onclick="createTeam()">Створити</button>
+              <div class="row">
+                <button onclick="createTeam()">Створити</button>
+                <button class="secondary" type="button" onclick="submitTeamCreationRequest()">Заявка через адміна</button>
+              </div>
             </div>
           </div>
 
@@ -144,6 +147,11 @@
         <div class="card">
           <h2>Вхідні заявки (для капітана / адміна)</h2>
           <div id="requestsList" class="sub">Немає активних заявок.</div>
+        </div>
+
+        <div class="card">
+          <h2>Заявки на створення команд</h2>
+          <div id="teamCreationReqsList" class="sub">Заявок ще немає.</div>
         </div>
 
         <div class="card">
@@ -168,9 +176,16 @@
             </select>
             <input id="tourMax" type="number" value="8" min="2" max="64" style="max-width:110px;" />
             <button onclick="createTournament()">Створити</button>
+            <button class="secondary" type="button" onclick="submitTournamentCreationRequest()">Заявка через адміна</button>
           </div>
           <div id="tourMsg" class="msg"></div>
         </div>
+
+        <div class="card">
+          <h2>Заявки на створення турнірів</h2>
+          <div id="tourCreationReqsList" class="sub">Заявок ще немає.</div>
+        </div>
+
         <div class="card">
           <h2>Активні турніри</h2>
           <div id="tourList" class="sub">Завантаження...</div>
@@ -247,18 +262,8 @@
 
         <div class="card">
           <h2>Мої нагороди та призи</h2>
-          <p class="sub">Досягнення, трофеї сезону New Year 2027 та видані призи.</p>
+          <p class="sub">Досягнення, трофеї сезону New Year 2027 та видані адміном призи.</p>
           <div id="profPrizesList" class="grid-2"></div>
-
-          <div id="adminPrizeFormWrap" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-            <h3>Видати нагороду (Адмін)</h3>
-            <div class="row">
-              <input id="prizeTitleInput" type="text" placeholder="Назва (напр. Топ-1 Сезону)" />
-              <input id="prizeDescInput" type="text" placeholder="Опис або приз (напр. 2000 Robux + VIP)" />
-              <button class="success" onclick="addPrize()">Додати</button>
-            </div>
-            <div id="prizeMsg" class="msg"></div>
-          </div>
         </div>
       </div>
 
@@ -293,7 +298,7 @@
       <div id="tab-admin" class="hidden">
         <div class="card">
           <h2>Адмін-панель</h2>
-          <p class="sub">Керування ELO, правами доступу, командами та турнірами.</p>
+          <p class="sub">Керування ELO, правами доступу, заявками, командами, турнірами та нагородами.</p>
           <div id="adminMsg" class="msg"></div>
           <h3>Усі користувачі</h3>
           <div class="table-wrap">
@@ -311,6 +316,26 @@
             </table>
           </div>
         </div>
+
+        <div class="card">
+          <h3>Заявки на створення команд і турнірів</h3>
+          <div id="adminCreationReqsList" class="sub">Завантаження...</div>
+        </div>
+
+        <div class="card">
+          <h3>Видати нагороду гравцю</h3>
+          <p class="sub">Вкажи назву, опис/приз та кому видати (<code>ALL</code> — усім, або нік/email гравця).</p>
+          <div class="row">
+            <input id="adminPrizeOwnerInput" type="text" placeholder="Кому (ALL або нік/email)" />
+            <input id="adminPrizeBadgeInput" type="text" placeholder="Бейдж (TOP-1)" style="max-width:150px;" />
+            <input id="adminPrizeTitleInput" type="text" placeholder="Назва нагороди" />
+            <input id="adminPrizeDescInput" type="text" placeholder="Опис або приз (напр. 1000 Robux)" />
+            <button class="success" type="button" onclick="adminAddPrize()">Видати</button>
+          </div>
+          <div id="adminPrizeMsg" class="msg"></div>
+          <div id="adminPrizesList" style="margin-top:12px;"></div>
+        </div>
+
         <div class="card">
           <h3>Керування командами</h3>
           <div id="adminTeamsList" class="sub">Завантаження...</div>
@@ -319,7 +344,7 @@
     </section>
   </div>
 
-  <!-- Scripts -->
+  <!-- Scripts (порядок важливий) -->
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
   <script src="js/extras.js"></script>
