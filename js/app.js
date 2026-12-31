@@ -1,5 +1,10 @@
 (function () {
-  const { ADMIN_EMAIL, START_ELO, MAPS } = window.LR_CONFIG;
+  const cfg = window.LR_CONFIG || {};
+  const ADMIN_EMAIL = (cfg.ADMIN_EMAIL || 'ekonorm1337@gmail.com').toLowerCase();
+  const START_ELO = cfg.START_ELO ?? 500;
+  const MAPS = Array.isArray(cfg.MAPS)
+    ? cfg.MAPS
+    : ['Arena', 'Station', 'Docks', 'Crossroads', 'Construction'];
   const sb = window.sb;
 
   let currentUser = null;
@@ -69,7 +74,7 @@
   }
 
   function switchTab(name, btn) {
-    ['play', 'teams', 'tournaments', 'leaderboard', 'admin'].forEach(t => {
+    ['play', 'teams', 'tournaments', 'leaderboard', 'friends', 'profile', 'settings', 'admin'].forEach(t => {
       const el = document.getElementById('tab-' + t);
       if (el) el.classList.toggle('hidden', t !== name);
     });
@@ -85,49 +90,86 @@
   async function register() {
     const email = document.getElementById('email')?.value.trim();
     const password = document.getElementById('password')?.value || '';
-    const nick = document.getElementById('nick')?.value.trim() || email?.split('@')[0];
+    const nick = document.getElementById('nick')?.value.trim() || email?.split('@')[0] || 'Player';
     const roblox = document.getElementById('roblox')?.value.trim() || '';
 
+    if (!sb?.auth) return showMsg('authMsg', 'Supabase клієнт не ініціалізований.', 'error');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '') || password.length < 6) {
       return showMsg('authMsg', 'Введи коректний email і пароль (6+ символів).', 'error');
     }
 
-    const { data, error } = await sb.auth.signUp({
-      email, password, options: { data: { nick, roblox } }
-    });
-    if (error) return showMsg('authMsg', error.message, 'error');
-
-    if (data.user) {
-      const role = email.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'user';
-      await sb.from('profiles').upsert({
-        id: data.user.id, nick, roblox, email, role, elo: START_ELO, wins: 0, losses: 0
+    try {
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { nick, roblox } }
       });
+      if (error) return showMsg('authMsg', error.message, 'error');
+
+      if (data.user) {
+        const role = email.toLowerCase() === ADMIN_EMAIL ? 'admin' : 'user';
+        await sb.from('profiles').upsert({
+          id: data.user.id,
+          nick,
+          roblox,
+          email,
+          role,
+          elo: START_ELO,
+          wins: 0,
+          losses: 0
+        });
+      }
+
+      if (!data.session) {
+        return showMsg('authMsg', 'Акаунт створено. Підтвердь email у пошті та увійди.', 'ok');
+      }
+
+      showMsg('authMsg', 'Реєстрація успішна! Стартовий рейтинг: 500 ELO.', 'ok');
+      await initSession();
+    } catch (err) {
+      showMsg('authMsg', 'Помилка реєстрації: ' + (err?.message || err), 'error');
     }
-    showMsg('authMsg', 'Реєстрація успішна! Стартовий рейтинг: 500 ELO.', 'ok');
-    await initSession();
   }
 
   async function login() {
     const email = document.getElementById('email')?.value.trim();
     const password = document.getElementById('password')?.value || '';
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) return showMsg('authMsg', error.message, 'error');
-    await initSession();
+
+    if (!sb?.auth) return showMsg('authMsg', 'Supabase клієнт не ініціалізований.', 'error');
+    if (!email || !password) return showMsg('authMsg', 'Введи email і пароль.', 'error');
+
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showMsg('authMsg', 'Помилка входу: ' + error.message, 'error');
+      if (!data?.session) {
+        return showMsg('authMsg', 'Сесію не створено (перевір підтвердження пошти).', 'error');
+      }
+      await initSession();
+    } catch (err) {
+      showMsg('authMsg', 'Критична помилка входу: ' + (err?.message || err), 'error');
+    }
   }
 
   async function logout() {
     clearInterval(queueTimer);
-    await sb.auth.signOut();
+    if (sb?.auth) await sb.auth.signOut();
     location.reload();
   }
 
   async function initSession() {
-    const { data: { session } } = await sb.auth.getSession();
     const authSec = document.getElementById('authSection');
     const appSec = document.getElementById('appSection');
     const userBar = document.getElementById('userBar');
 
-    if (!session) {
+    if (!sb?.auth) {
+      authSec?.classList.remove('hidden');
+      appSec?.classList.add('hidden');
+      userBar?.classList.add('hidden');
+      return showMsg('authMsg', 'Немає підключення до Supabase.', 'error');
+    }
+
+    const { data: { session }, error } = await sb.auth.getSession();
+    if (error || !session) {
       authSec?.classList.remove('hidden');
       appSec?.classList.add('hidden');
       userBar?.classList.add('hidden');
@@ -146,7 +188,9 @@
         roblox: meta.roblox || '',
         email: currentUser.email,
         role: shouldBeAdmin ? 'admin' : 'user',
-        elo: START_ELO, wins: 0, losses: 0
+        elo: START_ELO,
+        wins: 0,
+        losses: 0
       }).select().single();
       prof = created;
     } else if (shouldBeAdmin && prof.role !== 'admin') {
@@ -166,6 +210,7 @@
   }
 
   async function toggleQueue() {
+    if (!currentUser) return;
     const btn = document.getElementById('btnQueue');
     const status = document.getElementById('queueStatus');
     const mode = document.getElementById('queueMode')?.value || '1v1';
@@ -173,7 +218,9 @@
 
     if (!inQueue) {
       const { error } = await sb.from('queue').upsert({
-        user_id: currentUser.id, mode, elo: currentProfile.elo ?? START_ELO
+        user_id: currentUser.id,
+        mode,
+        elo: currentProfile.elo ?? START_ELO
       });
       if (error) return showMsg('playMsg', error.message, 'error');
       inQueue = true;
@@ -231,6 +278,7 @@
   }
 
   async function finishMatch(won) {
+    if (!currentUser) return;
     const delta = won ? 25 : -20;
     const newElo = Math.max(100, (currentProfile.elo ?? START_ELO) + delta);
     const wins = (currentProfile.wins || 0) + (won ? 1 : 0);
@@ -250,6 +298,7 @@
   }
 
   async function createTeam() {
+    if (!currentUser) return;
     const name = document.getElementById('teamName')?.value.trim();
     const tag = document.getElementById('teamTag')?.value.trim().toUpperCase();
     const team_type = document.getElementById('teamType')?.value || 'esports';
@@ -268,6 +317,7 @@
   }
 
   async function requestJoinTeam() {
+    if (!currentUser) return;
     const code = document.getElementById('joinCode')?.value.trim().toUpperCase();
     if (!code) return showMsg('teamMsg', 'Введи код команди.', 'error');
     const { data: team, error } = await sb.from('teams').select('*').eq('invite_code', code).single();
@@ -284,7 +334,7 @@
 
   async function loadRequests() {
     const el = document.getElementById('requestsList');
-    if (!el) return;
+    if (!el || !currentUser) return;
     const { data: reqs, error } = await sb.from('team_requests').select('*').eq('status', 'pending');
     if (error) { el.textContent = 'Помилка заявок: ' + error.message; return; }
     if (!reqs?.length) { el.textContent = 'Немає активних заявок.'; return; }
@@ -338,9 +388,9 @@
       <div class="list-item">
         <div>
           <span class="pill ${t.team_type === 'party' ? 'party' : 'esports'}">${t.team_type === 'party' ? 'ПАТІ' : 'ESPORTS'}</span>
-          <b>[${esc(t.tag)}] ${esc(t.name)}</b> (до ${t.max_size} гравців) — код: <code>${esc(t.invite_code)}</code>
+          <b>[${esc(t.tag)}] ${esc(t.name)}</b> (до ${esc(t.max_size)} гравців) — код: <code>${esc(t.invite_code)}</code>
         </div>
-        ${(isAdmin || t.captain_id === currentUser.id) ? `<button class="sm danger" onclick="deleteTeam('${esc(t.id)}')">Видалити</button>` : ''}
+        ${(isAdmin || t.captain_id === currentUser?.id) ? `<button class="sm danger" onclick="deleteTeam('${esc(t.id)}')">Видалити</button>` : ''}
       </div>
     `).join('');
   }
@@ -353,6 +403,7 @@
   }
 
   async function createTournament() {
+    if (!currentUser) return;
     const name = document.getElementById('tourName')?.value.trim();
     const format = document.getElementById('tourFormat')?.value || '5v5';
     const max_teams = parseInt(document.getElementById('tourMax')?.value, 10) || 8;
@@ -362,7 +413,8 @@
       name, format, max_teams, created_by: currentUser.id, status: 'open'
     });
     if (error) return showMsg('tourMsg', error.message, 'error');
-    document.getElementById('tourName').value = '';
+    const tourNameEl = document.getElementById('tourName');
+    if (tourNameEl) tourNameEl.value = '';
     showMsg('tourMsg', 'Турнір створено!', 'ok');
     loadTournaments();
   }
@@ -389,6 +441,7 @@
   }
 
   async function joinTournament(tournamentId) {
+    if (!currentUser) return;
     const { error } = await sb.from('tournament_entries').upsert(
       { tournament_id: tournamentId, user_id: currentUser.id },
       { onConflict: 'tournament_id,user_id' }
@@ -468,7 +521,7 @@
     if (!Number.isFinite(elo)) return;
     const { error } = await sb.from('profiles').update({ elo }).eq('id', id);
     if (error) return showMsg('adminMsg', error.message, 'error');
-    if (id === currentUser.id) { currentProfile.elo = elo; updateProfileUI(); }
+    if (currentUser && id === currentUser.id) { currentProfile.elo = elo; updateProfileUI(); }
     showMsg('adminMsg', 'ELO оновлено.', 'ok');
   }
 
@@ -487,5 +540,9 @@
     loadLeaderboard, loadAdminPanel, setUserElo, toggleAdminRole
   });
 
-  document.addEventListener('DOMContentLoaded', initSession);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSession);
+  } else {
+    initSession();
+  }
 })();
