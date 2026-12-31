@@ -1,14 +1,14 @@
 :root {
     --bg: #07090e;
     --bg-grad:
-        radial-gradient(circle at 12% 8%, rgba(0, 240, 255, 0.12), transparent 36%),
+        radial-gradient(circle at 12% 8%, rgba(0, 240, 255, 0.14), transparent 36%),
         radial-gradient(circle at 88% 92%, rgba(255, 42, 95, 0.10), transparent 38%),
         linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
     --card: rgba(14, 19, 31, 0.88);
     --card-2: rgba(21, 29, 46, 0.92);
-    --border: rgba(0, 240, 255, 0.16);
-    --border-strong: rgba(0, 240, 255, 0.5);
+    --border: rgba(0, 240, 255, 0.18);
+    --border-strong: rgba(0, 240, 255, 0.55);
     --accent: #00f0ff;
     --accent-hover: #4df6ff;
     --accent-glow: 0 0 18px rgba(0, 240, 255, 0.35);
@@ -48,6 +48,7 @@ header {
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border);
+    border-bottom: 1px solid rgba(0, 240, 255, 0.45);
     border-radius: var(--radius);
     margin-bottom: 18px;
     flex-wrap: wrap;
@@ -55,7 +56,7 @@ header {
     position: sticky;
     top: 10px;
     z-index: 20;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(0, 240, 255, 0.14);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 18px rgba(0, 240, 255, 0.18), inset 0 1px 0 rgba(0, 240, 255, 0.16);
 }
 
 .logo {
@@ -95,6 +96,20 @@ header {
     background: var(--green);
     box-shadow: 0 0 8px var(--green);
     animation: neonPulse 1.6s infinite;
+}
+
+.ny-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: #050a10;
+    background: linear-gradient(90deg, #00f0ff, #ffffff, #00ff9d);
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
+    letter-spacing: 0.5px;
 }
 
 @keyframes neonPulse {
@@ -143,7 +158,7 @@ header {
     transition: border-color var(--transition), box-shadow var(--transition);
 }
 .card:hover {
-    border-color: rgba(0, 240, 255, 0.3);
+    border-color: rgba(0, 240, 255, 0.32);
 }
 
 h2 { font-size: 1.18rem; margin-bottom: 6px; font-weight: 800; letter-spacing: 0.3px; }
@@ -439,6 +454,137 @@ tbody tr:hover { background: rgba(0, 240, 255, 0.05); }
     margin-bottom: 3px;
     display: flex;
     justify-content: space-between;
+}
+
+/* ---------- PROFILE, PRIZES & SETTINGS ---------- */
+.profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.profile-identity {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.avatar-box {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(255, 42, 95, 0.18));
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--accent);
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+    overflow: hidden;
+}
+
+.avatar-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.prize-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.prize-card {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.prize-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 240, 255, 0.14);
+}
+
+.prize-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.prize-title {
+    font-weight: 800;
+    font-size: 0.98rem;
+}
+
+.prize-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
+.switch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.switch-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    flex: none;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+/* ---------- SNOW EFFECT ---------- */
+.snow-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+}
+
+.snowflake {
+    position: absolute;
+    top: -12px;
+    color: #e0f7ff;
+    font-size: 1rem;
+    opacity: 0.75;
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.85);
+    animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+    0% {
+        transform: translateY(-10px) translateX(0) rotate(0deg);
+        opacity: 0.85;
+    }
+    100% {
+        transform: translateY(105vh) translateX(25px) rotate(360deg);
+        opacity: 0.1;
+    }
 }
 
 /* ---------- SCROLLBAR ---------- */
