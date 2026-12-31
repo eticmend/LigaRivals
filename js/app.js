@@ -297,23 +297,12 @@
     showMsg('playMsg', won ? `Перемога! +25 ELO (${newElo})` : `Поразка. -20 ELO (${newElo})`, won ? 'ok' : 'error');
   }
 
+  // Тільки через заявку адміну
   async function createTeam() {
-    if (!currentUser) return;
-    const name = document.getElementById('teamName')?.value.trim();
-    const tag = document.getElementById('teamTag')?.value.trim().toUpperCase();
-    const team_type = document.getElementById('teamType')?.value || 'esports';
-    const max_size = parseInt(document.getElementById('teamMaxSize')?.value, 10) || 5;
-    if (!name || !tag) return showMsg('teamMsg', 'Введи назву і тег.', 'error');
-
-    const invite_code = Math.random().toString(36).substring(2, 8).toUpperCase();
-    const { data: team, error } = await sb.from('teams').insert({
-      name, tag, team_type, max_size, captain_id: currentUser.id, invite_code
-    }).select().single();
-    if (error) return showMsg('teamMsg', error.message, 'error');
-
-    await sb.from('team_members').insert({ team_id: team.id, user_id: currentUser.id });
-    showMsg('teamMsg', `Створено! Інвайт-код: ${invite_code}`, 'ok');
-    loadTeams();
+    if (typeof window.submitTeamCreationRequest === 'function') {
+      return window.submitTeamCreationRequest();
+    }
+    showMsg('teamMsg', 'Створення команд доступне лише через заявку адміну.', 'error');
   }
 
   async function requestJoinTeam() {
@@ -402,21 +391,12 @@
     if (isAdmin) loadAdminPanel();
   }
 
+  // Тільки через заявку адміну
   async function createTournament() {
-    if (!currentUser) return;
-    const name = document.getElementById('tourName')?.value.trim();
-    const format = document.getElementById('tourFormat')?.value || '5v5';
-    const max_teams = parseInt(document.getElementById('tourMax')?.value, 10) || 8;
-    if (!name) return showMsg('tourMsg', 'Введи назву турніру.', 'error');
-
-    const { error } = await sb.from('tournaments').insert({
-      name, format, max_teams, created_by: currentUser.id, status: 'open'
-    });
-    if (error) return showMsg('tourMsg', error.message, 'error');
-    const tourNameEl = document.getElementById('tourName');
-    if (tourNameEl) tourNameEl.value = '';
-    showMsg('tourMsg', 'Турнір створено!', 'ok');
-    loadTournaments();
+    if (typeof window.submitTournamentCreationRequest === 'function') {
+      return window.submitTournamentCreationRequest();
+    }
+    showMsg('tourMsg', 'Створення турнірів доступне лише через заявку адміну.', 'error');
   }
 
   async function loadTournaments() {
