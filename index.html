@@ -48,6 +48,7 @@
         <button class="tab-btn" onclick="switchTab('teams', this)">Команди і Паті</button>
         <button class="tab-btn" onclick="switchTab('tournaments', this)">Турніри</button>
         <button class="tab-btn" onclick="switchTab('leaderboard', this)">Рейтинг</button>
+        <button class="tab-btn" onclick="switchTab('friends', this)">Друзі</button>
         <button class="tab-btn" onclick="switchTab('profile', this)">Профіль</button>
         <button class="tab-btn" onclick="switchTab('settings', this)">Налаштування</button>
         <button id="adminTabBtn" class="tab-btn hidden" onclick="switchTab('admin', this)" style="border-color:var(--gold);color:var(--gold);">Адмін-панель</button>
@@ -199,6 +200,24 @@
         </div>
       </div>
 
+      <!-- TAB: FRIENDS -->
+      <div id="tab-friends" class="hidden">
+        <div class="card">
+          <h2>Друзі</h2>
+          <p class="sub">Додавай гравців за ніком або Roblox handle, щоб швидко збирати паті.</p>
+          <div class="row">
+            <input id="friendNickInput" type="text" placeholder="Нік друга (напр. ShadowRival)" />
+            <input id="friendRobloxInput" type="text" placeholder="Roblox @handle (необов'язково)" />
+            <button onclick="addFriend()">Додати в друзі</button>
+          </div>
+          <div id="friendsMsg" class="msg"></div>
+        </div>
+        <div class="card">
+          <h3>Список друзів</h3>
+          <div id="friendsList" class="sub">Список порожній.</div>
+        </div>
+      </div>
+
       <!-- TAB: PROFILE -->
       <div id="tab-profile" class="hidden">
         <div class="card">
@@ -246,11 +265,19 @@
       <!-- TAB: SETTINGS -->
       <div id="tab-settings" class="hidden">
         <div class="card">
-          <h2>Налаштування інтерфейсу</h2>
+          <h2>Налаштування і тема</h2>
           <p class="sub">Параметри зберігаються у твоєму браузері.</p>
           <div class="col" style="gap:12px;">
+            <div class="row" style="justify-content:space-between;padding:12px 14px;background:var(--card-2);border:1px solid var(--border);border-radius:10px;">
+              <span><b>Тема оформлення</b></span>
+              <select id="setTheme" style="max-width:220px;" onchange="toggleSetting('theme', this.value)">
+                <option value="dark">Класична темна (PRO)</option>
+                <option value="ny2027">Новорічна 2027 (Лід)</option>
+                <option value="cyber">Неон (Кібер)</option>
+              </select>
+            </div>
             <label class="row" style="justify-content:space-between;cursor:pointer;padding:12px 14px;background:var(--card-2);border:1px solid var(--border);border-radius:10px;">
-              <span><b>Новорічна тема 2027</b> (снігопад на фоні)</span>
+              <span><b>Новорічний снігопад 2027</b> (сніг на фоні)</span>
               <input id="setSnow" type="checkbox" style="flex:none;width:20px;height:20px;min-width:20px;" onchange="toggleSetting('snow', this.checked)" />
             </label>
             <label class="row" style="justify-content:space-between;cursor:pointer;padding:12px 14px;background:var(--card-2);border:1px solid var(--border);border-radius:10px;">
@@ -292,7 +319,7 @@
     </section>
   </div>
 
-  <!-- Scripts (порядок важливий) -->
+  <!-- Scripts -->
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
   <script src="js/extras.js"></script>
