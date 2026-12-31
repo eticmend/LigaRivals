@@ -165,6 +165,12 @@
         setCurrentUser(null);
     };
 
+    window.updateLigaUser = function updateLigaUser(updates) {
+        if (!window.currentUser || !updates || typeof updates !== 'object') return false;
+        setCurrentUser({ ...window.currentUser, ...updates });
+        return true;
+    };
+
     window.currentUser = loadSession();
 
     document.addEventListener('DOMContentLoaded', () => {
