@@ -240,8 +240,7 @@
         name: req.payload.name,
         format: req.payload.format,
         max_teams: req.payload.max_teams,
-        created_by: req.user_id,
-        status: 'open'
+        created_by: req.user_id
       });
       if (error) return showExtrasMsg('adminMsg', 'Помилка створення турніру: ' + error.message, 'error');
       window.loadTournaments?.();
