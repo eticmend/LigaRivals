@@ -1,301 +1,226 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Liga Rivals — FACEIT Platform</title>
-    <link rel="stylesheet" href="style.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liga Rivals — Cyber / Neon</title>
+    <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<div class="container"> 
-    <header>
-        <div class="logo">LIGA <span>RIVALS</span> <span class="live-dot">AUTO-SYNC</span></div>
-        <div id="userBar" class="user-bar hidden">
-            <span id="navRoleBadge" class="admin-badge hidden">ADMIN</span>
-            <span id="navNick" style="font-weight:700;">—</span>
-            <span class="elo-badge"><span id="navLvl" class="lvl">1</span> <span id="navElo">500</span> ELO</span>
-            <button class="secondary sm" onclick="logout()">Вийти</button>
-        </div>
-    </header>
-
-    <!-- AUTH -->
-    <section id="authSection" class="card">
-        <h2>Вхід або реєстрація</h2>
-        <p class="sub">Нові гравці стартують з <b>500 ELO</b>. Усі поточні акаунти, команди й турніри збережено.</p>
-        <div class="row">
-            <input id="email" type="email" placeholder="email@example.com" />
-            <input id="password" type="password" placeholder="Пароль (6+ символів)" />
-            <input id="nick" type="text" placeholder="Нік (напр. eticmend)" />
-            <input id="roblox" type="text" placeholder="Roblox @handle" />
-            <button onclick="login()">Увійти</button>
-            <button class="secondary" onclick="register()">Реєстрація</button>
-        </div>
-        <div id="authMsg" class="msg"></div>
-    </section>
-
-    <!-- APP -->
-    <section id="appSection" class="hidden">
-        <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('play', this)">Черга і Матч</button>
-            <button class="tab-btn" onclick="switchTab('friends', this)">Друзі</button>
-            <button class="tab-btn" onclick="switchTab('teams', this)">Команди і Чат</button>
-            <button class="tab-btn" onclick="switchTab('tournaments', this)">Турніри</button>
-            <button class="tab-btn" onclick="switchTab('news', this)">Новини</button>
-            <button class="tab-btn" onclick="switchTab('leaderboard', this)">Рейтинг</button>
-            <button id="adminTabBtn" class="tab-btn hidden" onclick="switchTab('admin', this)" style="border-color:var(--gold);color:var(--gold);">Адмін-панель</button>
-        </div>
-
-        <!-- PLAY -->
-        <div id="tab-play">
-            <div class="stats-grid">
-                <div class="stat-box"><div class="stat-label">Поточне ELO</div><div class="stat-val" id="statElo">500</div></div>
-                <div class="stat-box"><div class="stat-label">Рівень FACEIT</div><div class="stat-val" id="statLvl">1</div></div>
-                <div class="stat-box"><div class="stat-label">W / L</div><div class="stat-val" id="statWL">0 / 0</div></div>
-                <div class="stat-box"><div class="stat-label">Winrate</div><div class="stat-val" id="statWr" style="color:var(--accent);">0%</div></div>
+    <div class="container">
+        <header>
+            <div class="row" style="gap: 10px;">
+                <div class="logo">Liga <span>Rivals</span></div>
+                <span class="live-dot">LIVE</span>
+                <span class="ny-badge">🎄 2027</span>
             </div>
 
-            <div class="card">
-                <h2>Пошук матчу (1v1 — 5v5)</h2>
-                <p class="sub">Обери формат і стань у чергу. Коли знайдуться гравці — відкриється Map Veto.</p>
-                <div class="row">
-                    <select id="queueMode" style="max-width:150px;">
-                        <option value="1v1">1v1</option> 
-                        <option value="2v2">2v2</option>
-                        <option value="3v3">3v3</option>
-                        <option value="4v4">4v4</option>
-                        <option value="5v5">5v5</option>
-                    </select>
-                    <button id="btnQueue" onclick="toggleQueue()">Знайти матч</button>
-                    <span id="queueStatus" class="pill">Не в черзі</span>
-                </div>
-                <div id="playMsg" class="msg"></div>
+            <div class="user-bar" id="userBar">
+                <span class="elo-badge" id="headerElo">500 ELO</span>
+                <span class="admin-badge hidden" id="headerAdminBadge">ADMIN</span>
+                <span id="headerNick">Гість</span>
+                <button class="sm secondary" id="loginBtn" type="button">Увійти</button>
+                <button class="sm danger hidden" id="logoutBtn" type="button">Вийти</button>
             </div>
+        </header>
 
-            <div id="matchCard" class="card hidden">
-                <h2>Активний матч <span id="matchIdLabel" class="pill live">LIVE</span></h2>
-                <p class="sub" id="matchPlayers">—</p>
-                <div id="mapPool" class="map-grid"></div>
-                <div class="row">
-                    <a href="roblox://experiences/start?placeId=17625359962" style="text-decoration:none;flex:1;min-width:180px;">
-                        <button class="secondary" type="button" style="width:100%;">Запустити RIVALS у Roblox</button>
-                    </a>
-                    <button class="success" onclick="finishMatch(true)">Перемога (+25 ELO)</button>
-                    <button class="danger" onclick="finishMatch(false)">Поразка (-20 ELO)</button>
-                </div>
+        <nav class="tabs" id="mainTabs">
+            <button class="tab-btn active" data-tab="matches" type="button">Матчі</button>
+            <button class="tab-btn" data-tab="teams" type="button">Команди</button>
+            <button class="tab-btn" data-tab="tournaments" type="button">Турніри</button>
+            <button class="tab-btn" data-tab="chat" type="button">Чат</button>
+            <button class="tab-btn" data-tab="leaderboard" type="button">Рейтинг</button>
+            <button class="tab-btn" data-tab="profile" type="button">Профіль</button>
+            <button class="tab-btn" data-tab="settings" type="button">Налаштування</button>
+        </nav>
+
+        <!-- МАТЧІ / ЛОБІ -->
+        <section id="tab-matches" class="card">
+            <h2>Матчмейкінг та пік/бан мап</h2>
+            <div class="sub">Обирай карту, слідкуй за статусом лобі та результатами.</div>
+            <div class="map-grid" id="mapGrid"></div>
+            <div class="row">
+                <button id="findMatchBtn" type="button">Знайти матч</button>
+                <button class="secondary" id="resetLobbyBtn" type="button">Скинути лобі</button>
             </div>
+            <div id="lobbyStatus" class="msg"></div>
+        </section>
 
-            <div class="card">
-                <h2>Історія останніх матчів</h2>
-                <div id="matchHistory" class="sub">Ще немає зіграних матчів.</div>
+        <!-- КОМАНДИ -->
+        <section id="tab-teams" class="card hidden">
+            <h2>Команди</h2>
+            <div class="sub">Створюй ростери та керуй складом.</div>
+            <div id="teamsList"></div>
+        </section>
+
+        <!-- ТУРНІРИ -->
+        <section id="tab-tournaments" class="card hidden">
+            <h2>Турніри</h2>
+            <div class="sub">Активні сітки та реєстрація команд.</div>
+            <div id="tournamentsList"></div>
+        </section>
+
+        <!-- ЧАТ -->
+        <section id="tab-chat" class="card hidden">
+            <h2>Загальний чат</h2>
+            <div class="chat-box" id="chatBox"></div>
+            <form id="chatForm" class="row">
+                <input type="text" id="chatInput" placeholder="Написати повідомлення..." required>
+                <button type="submit">Надіслати</button>
+            </form>
+        </section>
+
+        <!-- РЕЙТИНГ -->
+        <section id="tab-leaderboard" class="card hidden">
+            <h2>Таблиця рейтингу</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Гравець</th>
+                            <th>Рівень</th>
+                            <th>ELO</th>
+                            <th>Вінрейт</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody"></tbody>
+                </table>
             </div>
-        </div>
+        </section>
 
-        <!-- FRIENDS -->
-        <div id="tab-friends" class="hidden">
-            <div class="card">
-                <h2>Додати друга</h2>
-                <p class="sub">Введи точний нік або email гравця, щоб надіслати запит у друзі.</p>
-                <div class="row">
-                    <input id="friendSearch" placeholder="Нік або email друга..." />
-                    <button onclick="sendFriendRequest()">Додати в друзі</button>
-                </div>
-                <div id="friendMsg" class="msg"></div>
-            </div>
-
-            <div class="grid-2">
-                <div class="card">
-                    <h2>Запрошення в гру</h2>
-                    <div id="gameInvitesList" class="sub">Немає активних запрошень у гру.</div>
-                </div>
-                <div class="card">
-                    <h2>Вхідні запити в друзі</h2>
-                    <div id="friendRequestsList" class="sub">Немає нових запитів.</div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h2>Мої друзі</h2>
-                <div id="friendsList" class="sub">У тебе ще немає друзів. Додай першого!</div>
-            </div>
-        </div>
-
-        <!-- TEAMS & CHAT -->
-        <div id="tab-teams" class="hidden">
-            <div class="grid-2">
-                <div class="card">
-                    <h2>Створити паті / Запит на ESPORTS</h2>
-                    <p class="sub"><b>Паті</b> створюється одразу. <b>Кіберкоманда</b> — тільки через запит, який розглядає адмін.</p>
-                    <div class="col">
-                        <input id="teamName" placeholder="Назва команди або паті" />
-                        <input id="teamTag" placeholder="Тег (напр. NAVI)" maxlength="6" />
-                        <input id="teamNote" placeholder="Коментар для адміна (Discord / склад)" />
-                        <div class="row">
-                            <select id="teamType" onchange="updateTeamBtnText()">
-                                <option value="party">Звичайне паті (миттєво)</option>
-                                <option value="esports">Кіберкоманда (за запитом)</option>
-                            </select>
-                            <select id="teamMaxSize" style="max-width:130px;">
-                                <option value="2">2 гравці</option>
-                                <option value="3">3 гравці</option>
-                                <option value="4">4 гравці</option>
-                                <option value="5" selected>5 гравців</option>
-                            </select>
+        <!-- ПРОФІЛЬ -->
+        <section id="tab-profile" class="card hidden">
+            <div class="profile-header">
+                <div class="profile-identity">
+                    <div class="avatar-box" id="profileAvatar">LR</div>
+                    <div>
+                        <div class="row" style="gap: 8px;">
+                            <h2 id="profileNick" style="margin: 0;">Player</h2>
+                            <span class="elo-badge" id="profileEloBadge">500 ELO</span>
+                            <span class="admin-badge hidden" id="profileAdminBadge">ADMIN</span>
                         </div>
-                        <button id="btnCreateTeam" onclick="createTeam()">Створити паті</button>
+                        <div class="sub" id="profileBio" style="margin: 4px 0 0;">Гравець Liga Rivals</div>
                     </div>
-                </div>
-
-                <div class="card">
-                    <h2>Подати заявку в команду</h2>
-                    <p class="sub">Введи інвайт-код — капітан або адмін має підтвердити твій вступ.</p>
-                    <div class="col">
-                        <input id="joinCode" placeholder="Код команди (напр. A1B2C3)" />
-                        <button class="secondary" onclick="requestJoinTeam()">Надіслати заявку</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h2>Приватний міні-чат (тільки учасники команди / паті)</h2>
-                <p class="sub">Чат бачать лише ті, хто реально перебуває у вибраній команді або паті.</p>
-                <div class="row" style="margin-bottom:10px;">
-                    <select id="chatTeamSelect" onchange="loadChatMessages()">
-                        <option value="">Обери свою команду або паті...</option>
-                    </select>
-                    <button class="sm secondary" onclick="loadChatMessages()">Оновити чат</button>
-                </div>
-                <div id="chatBox" class="chat-box">
-                    <div class="sub">Вступи в паті або команду, щоб відкрити приватний чат.</div>
                 </div>
                 <div class="row">
-                    <input id="chatInput" placeholder="Напиши повідомлення своїм..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
-                    <button onclick="sendChatMessage()">Надіслати</button>
+                    <span class="pill esports" id="profileTeamPill">Без команди</span>
                 </div>
             </div>
 
-            <div class="card">
-                <h2>Вхідні заявки в команди (капітан / адмін)</h2>
-                <div id="requestsList" class="sub">Немає активних заявок.</div>
+            <div class="stats-grid" style="margin-top: 16px;">
+                <div class="stat-box">
+                    <div class="stat-label">Матчі</div>
+                    <div class="stat-val" id="statMatches">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Перемоги</div>
+                    <div class="stat-val" id="statWins">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Вінрейт</div>
+                    <div class="stat-val" id="statWinrate">0%</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Призів отримано</div>
+                    <div class="stat-val" id="statPrizes">0</div>
+                </div>
             </div>
 
-            <div class="card">
-                <h2>Усі команди та паті</h2>
-                <div id="myTeamsList" class="sub">Завантаження...</div>
-                <div id="teamMsg" class="msg"></div>
-            </div>
-        </div>
+            <h3>Мої призи та нагороди</h3>
+            <div class="prize-grid" id="myPrizesList"></div>
 
-        <!-- TOURNAMENTS -->
-        <div id="tab-tournaments" class="hidden">
-            <div class="card">
-                <h2>Створити турнір / Запит адміну</h2>
-                <p class="sub">Звичайні гравці надсилають запит на створення турніру — адмін схвалює або відхиляє.</p>
-                <div class="col">
+            <!-- АДМІН-БЛОК ДОДАВАННЯ ПРИЗІВ -->
+            <div id="adminPrizePanel" class="card hidden" style="margin-top: 18px; background: rgba(255, 184, 0, 0.05); border-color: rgba(255, 184, 0, 0.35);">
+                <h2>Адмін-панель: призи та нагороди</h2>
+                <div class="sub">Додавай призи гравцям або в загальний пул турнірів.</div>
+
+                <form id="addPrizeForm" class="col">
                     <div class="row">
-                        <input id="tourName" placeholder="Назва турніру (напр. Liga Rivals Cup #1)" />
-                        <select id="tourFormat" style="max-width:130px;">
-                            <option value="1v1">1v1</option>
-                            <option value="2v2">2v2</option>
-                            <option value="3v3">3v3</option>
-                            <option value="4v4">4v4</option>
-                            <option value="5v5">5v5</option>
-                        </select>
-                        <input id="tourMax" type="number" value="8" min="2" max="64" style="max-width:110px;" />
+                        <input type="text" id="prizeRecipient" placeholder="Нік гравця або 'ALL' (усім)" required>
+                        <input type="text" id="prizeTitle" placeholder="Назва призу (напр. VIP 7 днів / 500 Robux)" required>
                     </div>
-                    <input id="tourNote" placeholder="Коментар для адміна (призовий фонд / дата / правила)" />
-                    <button id="btnCreateTour" onclick="createTournament()">Надіслати запит на турнір</button>
-                </div>
-                <div id="tourMsg" class="msg"></div>
-            </div>
-
-            <div class="card">
-                <h2>Вхідні заявки в турніри (організатор / адмін)</h2>
-                <div id="tourRequestsList" class="sub">Немає активних заявок.</div>
-            </div>
-
-            <div class="card">
-                <h2>Активні турніри (вступ за заявкою)</h2>
-                <div id="tourList" class="sub">Завантаження...</div>
-            </div>
-        </div>
-
-        <!-- NEWS -->
-        <div id="tab-news" class="hidden">
-            <div id="adminNewsCreator" class="card hidden">
-                <h2>Опублікувати новину (Адмін)</h2>
-                <div class="col">
                     <div class="row">
-                        <input id="newsTitle" placeholder="Заголовок новини" />
-                        <select id="newsTag" style="max-width:150px;">
-                            <option value="UPDATE">UPDATE</option>
-                            <option value="TOURNAMENT">TOURNAMENT</option>
-                            <option value="ESPORTS">ESPORTS</option>
+                        <select id="prizeType">
+                            <option value="Турнірний приз">Турнірний приз</option>
+                            <option value="Дроп / Бонус">Дроп / Бонус</option>
+                            <option value="Ранг / Бейдж">Ранг / Бейдж</option>
                         </select>
+                        <input type="text" id="prizeNote" placeholder="Коментар / умова отримання">
+                        <button type="submit" class="success">Додати приз</button>
                     </div>
-                    <textarea id="newsBody" placeholder="Текст новини або анонсу..."></textarea>
-                    <button onclick="createNews()">Опублікувати</button>
+                </form>
+
+                <div id="adminPrizesList" style="margin-top: 14px;"></div>
+                <div class="msg" id="prizeMsg"></div>
+            </div>
+        </section>
+
+        <!-- НАЛАШТУВАННЯ -->
+        <section id="tab-settings" class="card hidden">
+            <h2>Налаштування профілю та інтерфейсу</h2>
+            <div class="sub">Змінюй дані акаунта, тему та ефекти.</div>
+
+            <form id="settingsForm" class="col">
+                <div class="row">
+                    <input type="text" id="setNickname" placeholder="Новий нікнейм" required>
+                    <input type="url" id="setAvatarUrl" placeholder="Посилання на аватарку (https://...)">
                 </div>
-                <div id="newsMsg" class="msg"></div>
-            </div>
-            <div class="card">
-                <h2>Новини Liga Rivals</h2>
-                <div id="newsList" class="sub">Завантаження...</div>
-            </div>
-        </div>
+                <textarea id="setBio" placeholder="Коротко про себе (роль, улюблені карти, Discord)"></textarea>
 
-        <!-- LEADERBOARD -->
-        <div id="tab-leaderboard" class="hidden">
-            <div class="card">
-                <h2>Рейтинг гравців (FACEIT Level & ELO)</h2>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                        <tr><th>#</th><th>Рівень</th><th>Нік</th><th>Roblox</th><th>Роль</th><th>ELO</th><th>W / L (WR%)</th></tr>
-                        </thead>
-                        <tbody id="lbBody"></tbody>
-                    </table>
+                <div class="row">
+                    <select id="setAccent">
+                        <option value="cyan">Неон: Кібер-ціан (за замовчуванням)</option>
+                        <option value="magenta">Неон: Маджента / Synth</option>
+                        <option value="ny">Новорічний: Крижаний / 2027</option>
+                    </select>
                 </div>
-            </div>
-        </div>
 
-        <!-- ADMIN -->
-        <div id="tab-admin" class="hidden">
-            <div class="card">
-                <h2>Запити на створення кіберкоманд (ESPORTS)</h2>
-                <div id="adminTeamReqList" class="sub">Завантаження...</div>
-            </div>
+                <label class="switch-row">
+                    <span>Святковий снігопад</span>
+                    <input type="checkbox" id="setSnow" checked>
+                </label>
 
-            <div class="card">
-                <h2>Запити на створення турнірів</h2>
-                <div id="adminTourReqList" class="sub">Завантаження...</div>
-            </div>
+                <label class="switch-row">
+                    <span>Сповіщення про нові призи та матчі</span>
+                    <input type="checkbox" id="setNotify" checked>
+                </label>
 
-            <div class="card">
-                <h2>Адмін-панель — Користувачі</h2>
-                <div id="adminMsg" class="msg"></div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                        <tr><th>Нік</th><th>Email</th><th>Роль</th><th>ELO</th><th>Дії</th></tr>
-                        </thead>
-                        <tbody id="adminUsersBody"></tbody>
-                    </table>
+                <div class="row">
+                    <button type="submit">Зберегти налаштування</button>
+                    <button type="button" class="secondary" id="resetSettingsBtn">Скинути</button>
                 </div>
-            </div>
+                <div class="msg" id="settingsMsg"></div>
+            </form>
+        </section>
+    </div>
 
-            <div class="card">
-                <h3>Керування командами</h3>
-                <div id="adminTeamsList" class="sub">Завантаження...</div>
-            </div>
-        </div>
-    </section>
-</div>
+    <!-- СНІГОПАД -->
+    <script>
+    (function createSnow() {
+        const container = document.createElement('div');
+        container.className = 'snow-container';
+        document.body.appendChild(container);
 
-<!-- Підключення модулів у правильному порядку -->
-<script src="js/config.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/social.js"></script>
-<script src="js/app.js"></script>
+        const symbols = ['❄', '•', '✧'];
+        for (let i = 0; i < 28; i++) {
+            const flake = document.createElement('div');
+            flake.className = 'snowflake';
+            flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.fontSize = (Math.random() * 10 + 8) + 'px';
+            flake.style.animationDuration = (Math.random() * 7 + 6) + 's';
+            flake.style.animationDelay = (Math.random() * 8) + 's';
+            container.appendChild(flake);
+        }
+    })();
+    </script>
+
+    <!-- МОДУЛІ ЗАСТОСУНКУ -->
+    <script src="./js/config.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/social.js"></script>
+    <script src="./js/app.js"></script>
+    <script src="./js/profile.js"></script>
 </body>
 </html>
