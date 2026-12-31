@@ -37,7 +37,6 @@ body {
   z-index: 1;
 }
 
-/* HEADER */
 header {
   display: flex;
   justify-content: space-between;
@@ -118,7 +117,6 @@ header {
   letter-spacing: 0.4px;
 }
 
-/* CARDS & LAYOUT */
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -154,13 +152,8 @@ h3 { font-size: 0.98rem; margin: 14px 0 8px; color: var(--text); }
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
-.stat-val {
-  font-size: 1.35rem;
-  font-weight: 900;
-  margin-top: 4px;
-}
+.stat-val { font-size: 1.35rem; font-weight: 900; margin-top: 4px; }
 
-/* INPUTS & BUTTONS */
 input, select {
   background: #0b0d12;
   border: 1px solid var(--border);
@@ -198,7 +191,6 @@ button.danger { background: var(--red); }
 button.success { background: var(--green); color: #052e16; }
 button.sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 8px; }
 
-/* TABS */
 .tabs {
   display: flex;
   gap: 8px;
@@ -222,7 +214,6 @@ button.sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 8px; }
   box-shadow: 0 4px 14px rgba(255, 85, 0, 0.35);
 }
 
-/* MAPS */
 .map-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
@@ -252,7 +243,6 @@ button.sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 8px; }
   color: #86efac;
 }
 
-/* TABLES */
 .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 540px; }
 th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--border); }
@@ -265,7 +255,6 @@ th {
 }
 tr:last-child td { border-bottom: none; }
 
-/* MISC */
 .msg {
   margin-top: 12px;
   font-size: 0.88rem;
@@ -324,7 +313,6 @@ tr:last-child td { border-bottom: none; }
 .lvl-mid { background: #3b82f6; color: #fff; }
 .lvl-high { background: var(--accent); color: #fff; }
 
-/* SNOW (NEVER BLOCKS CLICKS) */
 .snow-container {
   position: fixed;
   inset: 0;
@@ -343,7 +331,6 @@ tr:last-child td { border-bottom: none; }
   100% { transform: translateY(105vh) translateX(22px); opacity: 0.1; }
 }
 
-/* MOBILE */
 @media (max-width: 640px) {
   body { padding: 12px 10px 54px; }
   header { position: static; padding: 12px 14px; }
